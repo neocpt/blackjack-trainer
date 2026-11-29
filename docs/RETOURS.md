@@ -45,6 +45,11 @@ limites de mise (500 par case et 5 à 100 sur le 2+1 sont des valeurs du jeu).
 - Leçon : les vérifications ne couvraient la distribution animée que sur la **première** donne ; le test de masse se faisait en
   mode « Direct ». Toujours tester l’animation sur plusieurs donnes consécutives.
 
+## Retour du propriétaire après la 1.4.1 (29/11/2026)
+- « Le sabot se vide à chaque début de table et ça prend du temps pour rien. » Non reproduit sur le site en 1.4.1
+  (6 donnes d’affilée). La description correspond au bug de la 1.4.0 : cause probable, un onglet resté sur l’ancienne
+  version (pas confirmé sur son appareil). 1.4.2 : mise à jour automatique et version visible à la table.
+
 ## Idées gardées pour plus tard
 | Idée | Demandée par |
 | --- | --- |

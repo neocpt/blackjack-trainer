@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.4.2 (29/11/2026)
+- Le jeu détecte une nouvelle version et la charge : directement depuis l’accueil, sinon par un bandeau « mettre à jour ».
+- Le numéro de version est affiché en bas de la table.
+
 ## 1.4.1 (29/11/2026)
 - Table : à partir de la 2e donne, l’écran rejouait les cartes des donnes précédentes sans les montrer. Le compte
   affiché était faux pendant la distribution, qui s’allongeait à chaque donne (le compte final et « Tester mon compte »

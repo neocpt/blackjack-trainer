@@ -4,6 +4,7 @@ import { PLUS3_PAYS, plus3Edge } from '../sidebets.js';
 import { state, save, addAnswer, recordCell } from '../store.js';
 import { h, header, cardEl, ACTIONS, signed, fr, keys, stepper } from '../ui.js';
 import { chartTable, legend, rulesText, SECTION_TITLES } from '../chart.js';
+import { VERSION } from '../version.js';
 
 // Mise minimale annoncée par le Pharaon : 10. Les autres limites sont des valeurs du jeu.
 const LIMITS = { main: [10, 500], plus3: [5, 100] };
@@ -488,6 +489,6 @@ export function tableScreen(root) {
     return k === ' ' || k === 'Enter' ? deal : null;
   });
   render();
-  root.append(header('Table de jeu'), body, h('p.rules', `${rulesText(state.rules)} · 2+1 · jusqu’à ${MAX_BOXES} mains · jetons fictifs.`), overlay);
+  root.append(header('Table de jeu'), body, h('p.rules', `${rulesText(state.rules)} · 2+1 · jusqu’à ${MAX_BOXES} mains · jetons fictifs · v${VERSION}.`), overlay);
   return () => { clearTimeout(timer); unbind(); };
 }

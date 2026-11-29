@@ -1,6 +1,7 @@
 import { state } from './store.js';
 import { start as startSync } from './sync.js';
 import { applyTheme } from './themes.js';
+import { watchUpdates } from './update.js';
 import { home } from './screens/home.js';
 import { strategyHome, strategyLevel, practice, chartScreen, fillScreen } from './screens/strategy.js';
 import { countingHome, countingLevel, speedScreen, countdownScreen } from './screens/counting.js';
@@ -48,6 +49,7 @@ window.addEventListener('bjt-synced', () => {
   if (/^#?\/?(stats|strategy|counting)?$/.test(location.hash)) route();
 });
 startSync();
+watchUpdates();
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').catch(() => { /* hors ligne indisponible, le jeu marche quand même */ });
