@@ -10,12 +10,19 @@ import { VERSION } from '../version.js';
 
 // Délai de réflexion d'un adversaire, en millisecondes.
 const SPEEDS = [[1500, '🐢 Lent'], [850, '🃏 Normal'], [350, '🐇 Rapide'], [0, '⚡ Direct']];
-const SVG = 'http://www.w3.org/2000/svg';
-// Places à l'écran (en %), dans le sens de parole en partant du héros. [x, y]
-const PLACES = {
-  // La place du bas est calée sur le bord inférieur, celle du haut sur le bord supérieur.
-  tall: [[50, 99], [14, 60], [14, 31], [50, 1], [86, 31], [86, 60]],
-  wide: [[50, 99], [13, 70], [13, 26], [50, 1], [87, 26], [87, 70]],
+// Places à l'écran en % [x, y], dans le sens de parole en partant du héros.
+// Joueurs à cheval sur le rebord ; mises et bouton à des emplacements fixes du tapis.
+const LAYOUT = {
+  tall: {
+    seats: [[50, 99], [15, 68], [15, 28], [50, 1], [85, 28], [85, 68]],
+    bets: [[50, 63.5], [36, 63], [36, 28], [50, 22.5], [64, 28], [64, 63]],
+    dealer: [[77, 80], [31, 74], [31, 20], [71, 13], [69, 20], [69, 74]],
+  },
+  wide: {
+    seats: [[50, 99], [11, 72], [11, 28], [50, 1], [89, 28], [89, 72]],
+    bets: [[50, 63], [26, 62], [26, 37], [50, 28], [74, 37], [74, 62]],
+    dealer: [[62, 74], [22, 73], [22, 27], [60, 23], [78, 27], [78, 73]],
+  },
 };
 
 // La table reste en mémoire quand on change d'écran.
@@ -28,27 +35,14 @@ function newTable() {
   return new PokerTable([{ name: 'Toi', stack, avatar: '#f6c453' }, ...BOTS.map((b) => ({ ...b }))]);
 }
 
-/** Piste en forme de stade : rebord bleu, bandes rouges et blanches aux deux extrémités. */
-function track(tall) {
-  const [w, h2] = tall ? [300, 470] : [640, 340];
-  const svg = document.createElementNS(SVG, 'svg');
-  svg.setAttribute('viewBox', `0 0 ${w} ${h2}`);
-  svg.setAttribute('preserveAspectRatio', 'none');
-  svg.setAttribute('class', 'track');
-  svg.setAttribute('aria-hidden', 'true');
-  const pad = 20, r = (Math.min(w, h2) - pad * 2) / 2;
-  const ends = tall
-    ? [`M ${pad} ${pad + r} A ${r} ${r} 0 0 1 ${w - pad} ${pad + r}`, `M ${w - pad} ${h2 - pad - r} A ${r} ${r} 0 0 1 ${pad} ${h2 - pad - r}`]
-    : [`M ${pad + r} ${h2 - pad} A ${r} ${r} 0 0 1 ${pad + r} ${pad}`, `M ${w - pad - r} ${pad} A ${r} ${r} 0 0 1 ${w - pad - r} ${h2 - pad}`];
-  const rect = (extra) => `<rect x="${pad}" y="${pad}" width="${w - pad * 2}" height="${h2 - pad * 2}" rx="${r}" ${extra}/>`;
-  svg.innerHTML = `<defs><radialGradient id="pfelt" cx="50%" cy="42%" r="62%"><stop offset="0" stop-color="#1b2b45"/><stop offset=".7" stop-color="#0d1628"/><stop offset="1" stop-color="#080e1b"/></radialGradient></defs>`
-    + rect('fill="none" stroke="#000" stroke-opacity=".45" stroke-width="34"')
-    + rect('fill="url(#pfelt)" stroke="#1767c9" stroke-width="24"')
-    + ends.map((d) => `<path d="${d}" fill="none" stroke="#e8edf5" stroke-width="24"/><path d="${d}" fill="none" stroke="#d6283c" stroke-width="24" stroke-dasharray="22 22"/>`).join('')
-    + `<rect x="${pad + 12}" y="${pad + 12}" width="${w - pad * 2 - 24}" height="${h2 - pad * 2 - 24}" rx="${r - 12}" fill="none" stroke="#6fb2ff" stroke-opacity=".55" stroke-width="2"/>`
-    + `<rect x="${pad - 12}" y="${pad - 12}" width="${w - pad * 2 + 24}" height="${h2 - pad * 2 + 24}" rx="${r + 12}" fill="none" stroke="#0b3f7e" stroke-width="3"/>`;
-  return svg;
-}
+/** Le meuble : bourrelet en cuir, liseré, tapis et ligne de mise, en calques superposés. */
+const furniture = () => h('div.p-table', { 'aria-hidden': 'true' },
+  h('div.p-cushion'), h('div.p-trim'), h('div.p-cloth', h('div.p-line'), h('div.p-mark', h('span', '♠'), 'CASINO TRAINER')));
+
+/** Pile de trois jetons suivie du montant. */
+const chips = (amount) => [h('i.pchip'), h('span', money(amount))];
+
+const ACTION_CLASS = { Passe: 'fold', Suit: 'call', Relance: 'raise', Mise: 'raise', Tapis: 'allin', Parole: 'check' };
 
 export function pokerTableScreen(root) {
   const prefs = state.poker;
@@ -178,26 +172,20 @@ export function pokerTableScreen(root) {
     const handName = table.phase === 'done' && table.result.showdown && !s.folded ? table.result.names[index]
       : index === ME && playing && !s.folded && table.board.length ? describe(evaluate([...s.cards, ...table.board])) : '';
     const mine = index === ME;
+    const label = winner ? 'Gagne' : s.last || (mine && playing ? positionOf(table, ME) : '');
     return h(`div.pseat${mine ? '.me' : ''}${index === 3 && table.seats.length === 6 ? '.top' : ''}${active ? '.turn' : ''}${s.folded && playing ? '.folded' : ''}${winner ? '.winner' : ''}`,
       { style: `left:${place[0]}%;top:${place[1]}%` },
       playing && view.cards.length && !(s.folded && !mine) ? h('div.hole.four', view.cards.map((c) => bigCard(c))) : null,
       h('div.plate',
         h('span.avatar', { style: `--a:${s.avatar}` }, s.name[0]),
-        h('span.pname', s.name),
-        h('b.pstack', winner ? `+${money(table.result.won[index])}` : money(s.stack))),
-      s.last && playing ? h('span.pact', s.last) : mine && playing ? h('span.pact.ghost', positionOf(table, ME)) : null,
-      handName && (mine || table.phase === 'done') ? h('span.phand', handName) : null,
-      playing && table.button === index ? h('span.dbtn', 'D') : null);
+        h('span.who', h('span.pname', s.name), h('b.pstack', winner ? `+${money(table.result.won[index])}` : money(s.stack))),
+        label && playing ? h(`span.pact.a-${winner ? 'win' : ACTION_CLASS[s.last] || 'info'}`, label) : null),
+      handName && (mine || table.phase === 'done') ? h('span.phand', handName) : null);
   }
 
-  function betEl(index, place) {
-    const s = table.seats[index];
-    if (table.phase !== 'playing' || !s.bet) return null;
-    // La mise est posée entre le joueur et le centre de la table.
-    // Les places du bas et du haut sont calées sur les bords : leur mise part plus loin vers le centre.
-    const [x, y] = index === 0 ? [50, 67] : index === 3 ? [50, 27] : [place[0] + (50 - place[0]) * 0.46, place[1] + (46 - place[1]) * 0.3];
-    return h('div.pbet', { style: `left:${x}%;top:${y}%` }, h('i'), money(s.bet));
-  }
+  const at = ([x, y]) => `left:${x}%;top:${y}%`;
+  const betEl = (index, spot) => (table.phase === 'playing' && table.seats[index].bet
+    ? h('div.pbet', { style: at(spot) }, chips(table.seats[index].bet)) : null);
 
   function center() {
     const playing = table.phase !== 'idle';
@@ -210,9 +198,9 @@ export function pokerTableScreen(root) {
         `${table.result.pots.length > 1 ? (i ? `Pot annexe ${i} : ` : 'Pot principal : ') : ''}${pot.winners.map((w) => table.seats[w].name).join(' et ')} ${pot.winners.length > 1 ? 'partagent' : table.seats[pot.winners[0]].name === 'Toi' ? 'gagnes' : 'gagne'} ${money(pot.amount)}${pot.name ? ` · ${pot.name}` : ''}`)));
     }
     return h('div.pcenter',
-      h('div.ptotal', playing && table.phase === 'playing' ? `Pot total : ${money(table.pot)}` : ''),
+      h(`div.ptotal${playing && table.phase === 'playing' ? '' : '.invisible'}`, `Pot total : ${money(table.pot)}`),
       h('div.board.four', board),
-      collected > 0 && table.phase === 'playing' ? h('div.ppot', h('i'), `Pot : ${money(collected)}`) : null,
+      collected > 0 && table.phase === 'playing' ? h('div.ppot', chips(collected)) : null,
       outcome,
       table.phase === 'idle' ? h('div.plabel', `No-Limit Hold’em · ${SB}/${BB} · jetons fictifs`) : null);
   }
@@ -254,10 +242,11 @@ export function pokerTableScreen(root) {
 
   function render() {
     const tall = !media.matches;
-    const places = tall ? PLACES.tall : PLACES.wide;
-    const felt = h(`div.ptable${tall ? '.tall' : '.wide'}`, track(tall), center(),
-      table.seats.map((_, i) => seatEl(i, places[i])),
-      table.seats.map((_, i) => betEl(i, places[i])));
+    const layout = tall ? LAYOUT.tall : LAYOUT.wide;
+    const felt = h(`div.ptable${tall ? '.tall' : '.wide'}`, { 'data-felt': state.felt }, furniture(), center(),
+      table.seats.map((_, i) => seatEl(i, layout.seats[i])),
+      table.seats.map((_, i) => betEl(i, layout.bets[i])),
+      table.phase !== 'idle' ? h('span.dbtn', { style: at(layout.dealer[table.button]), title: 'Bouton du donneur' }, 'D') : null);
     shownBoard = table.board.length;
     const speed = h('select.speed', { 'aria-label': 'Vitesse des adversaires', onchange: (e) => { prefs.speed = Number(e.target.value); e.target.blur(); save(); schedule(); } },
       SPEEDS.map(([ms, name]) => h('option', { value: ms, selected: ms === prefs.speed }, name)));

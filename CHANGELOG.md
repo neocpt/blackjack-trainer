@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 2.1.0 (29/11/2026) : les deux tables redessinées
+- Poker : bourrelet en cuir, liseré doré et tapis en relief (plus de bandes rouges et blanches), cartes à grand rang,
+  joueurs en pastilles, actions en couleur, mises et bouton du donneur à des emplacements fixes.
+- Blackjack : même finition, râtelier de jetons (plus de croupier dessiné), jetons à bords rayés, boutons assortis.
+- Couleur du tapis au choix pour les deux jeux (bleu, vert, rouge, noir) dans les réglages.
+
 ## 2.0.0 (29/11/2026) : le poker arrive
 - Le jeu devient « Casino Trainer » : blackjack et poker, avec le même code joueur et la même progression.
 - 10 niveaux de poker : comparer des mains, mains de départ par position, face à une relance, outs, règle des 2 et 4, cote du pot.

@@ -4,7 +4,7 @@ import { h, header } from '../ui.js';
 import { chartTable, rulesText, SECTION_TITLES } from '../chart.js';
 import { VERSION, REPO } from '../version.js';
 import * as sync from '../sync.js';
-import { THEMES, applyTheme } from '../themes.js';
+import { THEMES, FELTS, applyTheme } from '../themes.js';
 
 const pct = (a, b) => (b ? `${Math.round((a / b) * 100)} %` : '—');
 
@@ -98,8 +98,20 @@ export function settingsScreen(root) {
   }));
 
   const [syncBox, stopSync] = sync.enabled() ? syncPanel() : ['', undefined];
+  const felts = h('div.felts', FELTS.map((f) => {
+    const button = h(`button.felt-choice${state.felt === f.id ? '.on' : ''}`, { 'aria-pressed': String(state.felt === f.id), onclick: () => {
+      state.felt = f.id;
+      save();
+      for (const b of felts.children) {
+        b.classList.toggle('on', b === button);
+        b.setAttribute('aria-pressed', String(b === button));
+      }
+    } }, h('i', { style: `background:${f.swatch}` }), f.name);
+    return button;
+  }));
+
   root.append(header('Réglages et aide'),
-    h('section.panel', h('h2', 'Apparence'), themes),
+    h('section.panel', h('h2', 'Apparence'), themes, h('h3', 'Couleur du tapis (blackjack et poker)'), felts),
     syncBox,
     h('section.panel', h('h2', 'Règles de la table'),
       h('p.rules', 'Par défaut : carte cachée, reste sur 17, 6 jeux. Adapte-les à ton casino : le tableau et les exercices suivent.'),

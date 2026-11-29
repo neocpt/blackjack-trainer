@@ -1,31 +1,23 @@
 // Décor de la table. Dessins originaux faits pour ce projet (aucune image reprise d'un autre jeu).
 import { h } from './ui.js';
 
-const CHIP_COLORS = ['#7c3aed', '#2563eb', '#16a34a', '#ea580c', '#1f2937', '#dc2626', '#0891b2', '#ca8a04'];
+const CHIP_COLORS = ['#6d28d9', '#1d4ed8', '#15803d', '#c2410c', '#1f2430', '#b91c1c'];
 
-/** Râtelier du croupier : des colonnes de jetons vus par la tranche. */
+/** Râtelier du croupier : des rouleaux de jetons vus par la tranche, dans un bac cerclé de laiton. */
 function tray() {
-  let out = '<rect x="78" y="62" width="144" height="26" rx="5" fill="#10151f" stroke="#c9a45a" stroke-width="2"/>';
-  for (let i = 0; i < 10; i++) {
-    const x = 83 + i * 13.5;
-    out += `<rect x="${x}" y="66" width="11" height="18" rx="3" fill="${CHIP_COLORS[i % CHIP_COLORS.length]}"/>`;
-    for (let y = 69; y < 83; y += 3.5) out += `<path d="M${x} ${y}h11" stroke="#fff" stroke-opacity=".55" stroke-width="1" stroke-dasharray="2.5 2"/>`;
+  let out = '<defs><linearGradient id="trayBox" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0d12"/><stop offset="1" stop-color="#242a36"/></linearGradient>'
+    + '<linearGradient id="roll" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".35" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></linearGradient></defs>'
+    + '<rect x="2" y="3" width="256" height="38" rx="8" fill="url(#trayBox)" stroke="#b8914a" stroke-width="2"/>';
+  for (let i = 0; i < 14; i++) {
+    const x = 9 + i * 17.4;
+    const color = CHIP_COLORS[Math.floor(i / 2) % CHIP_COLORS.length];
+    out += `<rect x="${x}" y="9" width="15" height="26" rx="6" fill="${color}"/>`;
+    for (let y = 12; y < 34; y += 3.2) out += `<path d="M${x} ${y}h15" stroke="#000" stroke-opacity=".35" stroke-width=".8"/><path d="M${x + 3} ${y + 1.4}h3m4 0h3" stroke="#fff" stroke-opacity=".75" stroke-width="1.3"/>`;
+    out += `<rect x="${x}" y="9" width="15" height="26" rx="6" fill="url(#roll)"/>`;
   }
-  return out;
+  return `<svg viewBox="0 0 260 44" aria-hidden="true">${out}</svg>`;
 }
-
-const DEALER = `<svg viewBox="0 0 300 92" aria-hidden="true">
-  <path d="M104 62 C104 26 116 10 134 5 L150 14 L166 5 C184 10 196 26 196 62 Z" fill="#eef1f7"/>
-  <path d="M118 62 C116 36 122 17 135 9 L150 40 L165 9 C178 17 184 36 182 62 Z" fill="#171a22"/>
-  <path d="M138 0h24v9l-12 8-12-8z" fill="#e0ac86"/>
-  <path d="M135 7l15 10-9 7zM165 7l-15 10 9 7z" fill="#fff"/>
-  <path d="M150 17l-11-6v13zM150 17l11-6v13z" fill="#b3122e"/><circle cx="150" cy="17" r="3" fill="#8d0d22"/>
-  <circle cx="150" cy="44" r="1.8" fill="#c9a45a"/><circle cx="150" cy="54" r="1.8" fill="#c9a45a"/>
-  <path d="M113 20 C94 30 82 46 79 62 L93 66 C99 51 108 42 121 36 Z" fill="#eef1f7"/>
-  <path d="M187 20 C206 30 218 46 221 62 L207 66 C201 51 192 42 179 36 Z" fill="#eef1f7"/>
-  TRAY
-  <ellipse cx="84" cy="68" rx="10" ry="6.5" fill="#e0ac86"/><ellipse cx="216" cy="68" rx="10" ry="6.5" fill="#e0ac86"/>
-</svg>`.replace('TRAY', tray());
+const TRAY = tray();
 
 const SHOE = `<svg viewBox="0 0 70 56" aria-hidden="true">
   <path d="M8 18 L52 4 L68 28 L24 46 Z" fill="#2b3345" stroke="#c9a45a" stroke-width="1.5"/>
@@ -40,7 +32,7 @@ const DISCARD = `<svg viewBox="0 0 54 46" aria-hidden="true">
   <path d="M4 18v6l18 22 30-13v-6" fill="none" stroke="#c9a45a" stroke-width="1.5"/>
 </svg>`;
 
-export const dealerFigure = () => h('div.croupier', { html: DEALER });
+export const chipTray = () => h('div.tray-bank', { html: TRAY });
 export const shoeEl = (count) => h('div.shoe', h('div', { html: SHOE }), h('span.shoe-info', `Sabot : ${count} cartes`));
 export const discardEl = () => h('div.discard', { html: DISCARD });
 

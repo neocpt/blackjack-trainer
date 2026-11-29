@@ -73,6 +73,12 @@ limites de mise (500 par case et 5 à 100 sur le 2+1 sont des valeurs du jeu).
 moteur (jamais le navigateur d’un joueur), avec un objet durable par salon et des WebSockets, un code de salon, un délai
 de réponse, la gestion des déconnexions et des limites anti-abus.
 
+## Style des tables, version 2.0.0 (29/11/2026)
+- « La table est ignoble pour le poker » (capture PC), puis « pareil pour le blackjack ».
+  Décision (2.1.0) : abandon de l’habillage de tournoi à bandes et du croupier dessiné, au profit d’une table réaliste et sobre.
+  **Goût du propriétaire pas encore confirmé** sur la nouvelle version.
+- Pour les prochains changements d’apparence : montrer une capture avant de multiplier les détails.
+
 ## Idées gardées pour plus tard
 | Idée | Demandée par |
 | --- | --- |

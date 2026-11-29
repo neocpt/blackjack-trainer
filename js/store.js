@@ -11,6 +11,7 @@ const fresh = () => ({
   cells: {},          // case du tableau -> { n, w } (w = poids d'erreur)
   rules: { ...DEFAULT_RULES },
   unlockAll: false,
+  felt: 'bleu',        // couleur du tapis des deux tables
   theme: 'salon',
   themeVersion: 2,
   streak: { last: '', days: 0 },

@@ -8,6 +8,13 @@ export const THEMES = [
   { id: 'tapis', name: 'Tapis vert', desc: 'L’ancien style', bar: '#0c1f17', swatch: ['#0c1f17', '#0f5b3c', '#f2c14e'] },
 ];
 
+export const FELTS = [
+  { id: 'bleu', name: 'Bleu', swatch: '#12507a' },
+  { id: 'vert', name: 'Vert', swatch: '#125a3b' },
+  { id: 'rouge', name: 'Rouge', swatch: '#6e1729' },
+  { id: 'noir', name: 'Noir', swatch: '#252a33' },
+];
+
 export function applyTheme(id) {
   const theme = THEMES.find((t) => t.id === id) || THEMES[0];
   document.documentElement.dataset.theme = theme.id;

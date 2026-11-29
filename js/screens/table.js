@@ -4,7 +4,7 @@ import { PLUS3_PAYS, plus3Edge } from '../sidebets.js';
 import { state, save, addAnswer, recordCell } from '../store.js';
 import { h, header, cardEl, ACTIONS, signed, fr, keys, stepper } from '../ui.js';
 import { chartTable, legend, rulesText, SECTION_TITLES } from '../chart.js';
-import { dealerFigure, shoeEl, discardEl, chipStack, flyFromShoe, celebrate } from '../scene.js';
+import { chipTray, shoeEl, discardEl, chipStack, flyFromShoe, celebrate } from '../scene.js';
 import { VERSION } from '../version.js';
 
 // Mise minimale annoncée par le Pharaon : 10. Les autres limites sont des valeurs du jeu.
@@ -450,8 +450,8 @@ export function tableScreen(root) {
     const bank = dealing()
       ? table.startBankroll - table.hands.reduce((n, x) => n + x.bet, 0) - table.boxes.reduce((n, b) => n + b.plus3 + b.insurance, 0)
       : table.bankroll;
-    const felt = h('div.felt.casino',
-      h('div.stage', discardEl(), dealerFigure(), shoeEl(shownShoe()),
+    const felt = h('div.felt.casino', { 'data-felt': state.felt },
+      h('div.stage', discardEl(), chipTray(), shoeEl(shownShoe()),
         banner() ? h('div.banner', { 'aria-live': 'polite' }, banner()) : null),
       countBadge(),
       h('div.dealer',
