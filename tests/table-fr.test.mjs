@@ -121,3 +121,16 @@ test('journal de distribution : ordre réel des cartes, puis retournement de la 
   t.act('S');
   assert.deepEqual(names().slice(6), [HOLE, '4♦', '7♣']);
 });
+
+test('journal de distribution : à chaque donne, uniquement les cartes présentes sur le tapis', () => {
+  const t = new Table(R, { bankroll: 1e9 });
+  for (let i = 0; i < 500; i++) {
+    t.deal(Array.from({ length: 1 + (i % 5) }, () => ({ main: 10 })));
+    while (t.phase === 'insurance') t.insurance(false);
+    while (t.phase === 'play') t.act(t.advice());
+    const logged = t.log.filter((x) => x !== HOLE);
+    const onTable = [...t.dealer, ...t.hands.flatMap((h) => h.cards)];
+    assert.equal(logged.length, onTable.length, `donne ${i + 1}`);
+    assert.ok(logged.every((card) => onTable.includes(card)), `donne ${i + 1}`);
+  }
+});

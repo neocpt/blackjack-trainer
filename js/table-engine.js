@@ -64,6 +64,7 @@ export class Table {
 
     this.shuffled = false;
     if (this.needsShuffle) this.shuffle();
+    this.log = []; // le journal ne concerne que la donne en cours
     this.startBankroll = this.bankroll;
     this.bankroll -= stake;
     this.boxes = boxes.map((b) => ({ ...b, insurance: 0, side: null }));

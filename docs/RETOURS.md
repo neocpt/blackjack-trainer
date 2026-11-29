@@ -39,6 +39,12 @@ Pages ouvertes le 29/11/2026 :
 sinon les doubles et séparations sont perdus et il faut choisir « sans carte cachée »), barème 2+1 affiché, abandon,
 limites de mise (500 par case et 5 à 100 sur le 2+1 sont des valeurs du jeu).
 
+## Bug signalé par le propriétaire, version 1.4.0 (29/11/2026)
+- « Le compteur compte des cartes qui n’apparaissent pas. » Cause : journal de distribution jamais vidé entre deux donnes.
+  Corrigé en 1.4.1 avec un test sur 500 donnes.
+- Leçon : les vérifications ne couvraient la distribution animée que sur la **première** donne ; le test de masse se faisait en
+  mode « Direct ». Toujours tester l’animation sur plusieurs donnes consécutives.
+
 ## Idées gardées pour plus tard
 | Idée | Demandée par |
 | --- | --- |

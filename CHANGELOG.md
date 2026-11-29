@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 1.4.1 (29/11/2026)
+- Table : à partir de la 2e donne, l’écran rejouait les cartes des donnes précédentes sans les montrer. Le compte
+  affiché était faux pendant la distribution, qui s’allongeait à chaque donne (le compte final et « Tester mon compte »
+  s’appuient sur le moteur, qui restait juste).
+
 ## 1.4.0 (29/11/2026) : table façon casino
 - Jusqu’à 5 mains, jetons de 5 à 100, tapis arrondi avec inscriptions.
 - Pari annexe 2+1 avec le barème français (30 / 20 / 10 / 5 pour 1) et son coût affiché (13,4 % à 6 jeux).
