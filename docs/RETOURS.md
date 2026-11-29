@@ -49,6 +49,8 @@ limites de mise (500 par case et 5 à 100 sur le 2+1 sont des valeurs du jeu).
 - « Le sabot se vide à chaque début de table et ça prend du temps pour rien. » Non reproduit sur le site en 1.4.1
   (6 donnes d’affilée). La description correspond au bug de la 1.4.0 : cause probable, un onglet resté sur l’ancienne
   version (pas confirmé sur son appareil). 1.4.2 : mise à jour automatique et version visible à la table.
+  Au contrôle de la 1.4.2, un onglet déjà ouvert a gardé les fichiers de la 1.4.1 après rechargement (cache du navigateur,
+  `max-age=600` chez GitHub Pages). 1.4.3 : adresses versionnées (`tools/version.mjs`).
 
 ## Idées gardées pour plus tard
 | Idée | Demandée par |

@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.4.3 (29/11/2026)
+- Après une mise à jour, le navigateur pouvait réutiliser d’anciens fichiers pendant 10 minutes, même en rechargeant.
+  Chaque fichier porte désormais le numéro de version dans son adresse.
+
 ## 1.4.2 (29/11/2026)
 - Le jeu détecte une nouvelle version et la charge : directement depuis l’accueil, sinon par un bandeau « mettre à jour ».
 - Le numéro de version est affiché en bas de la table.
