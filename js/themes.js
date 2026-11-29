@@ -1,6 +1,7 @@
 // Thèmes visuels. Les couleurs sont dans css/style.css ([data-theme="…"]).
 // Ajouter un thème = une entrée ici + un bloc de variables dans le CSS.
 export const THEMES = [
+  { id: 'salon', name: 'Salon', desc: 'Bleu profond et or', bar: '#0a1020', swatch: ['#0a1020', '#14649b', '#f6c453'] },
   { id: 'nuit', name: 'Nuit', desc: 'Sombre bleu-gris', bar: '#0f1117', swatch: ['#0f1117', '#262b3a', '#8ea6ff'] },
   { id: 'casino', name: 'Casino', desc: 'Noir, or et bordeaux', bar: '#0c0b0d', swatch: ['#0c0b0d', '#561a2b', '#e3bd6a'] },
   { id: 'clair', name: 'Clair', desc: 'Fond blanc', bar: '#f3f4f8', swatch: ['#f3f4f8', '#dfe4f6', '#3552cc'] },

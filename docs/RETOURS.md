@@ -52,6 +52,13 @@ limites de mise (500 par case et 5 à 100 sur le 2+1 sont des valeurs du jeu).
   Au contrôle de la 1.4.2, un onglet déjà ouvert a gardé les fichiers de la 1.4.1 après rechargement (cache du navigateur,
   `max-age=600` chez GitHub Pages). 1.4.3 : adresses versionnées (`tools/version.mjs`).
 
+## Demande de style (29/11/2026)
+- « Renseigne-toi sur les jeux de blackjack, trouve l’interface la plus intéressante visuellement et copie-la. »
+  Regardé à l’écran : fiches Google Play de Blackjackist (KamaGames) et Blackjack (Tripledot), résultats Behance.
+  Retenu (jugement subjectif) : le style de Blackjackist (table en profondeur, rebord bois, croupier, étiquettes dorées).
+  Seul le **style** est repris ; tous les dessins (`js/scene.js`, CSS) sont originaux : ni image, ni logo, ni nom d’un éditeur.
+- Ensuite : « fais aussi un jeu de poker avec les mêmes tutos » et « la même table que Winamax si possible » (mêmes limites).
+
 ## Idées gardées pour plus tard
 | Idée | Demandée par |
 | --- | --- |

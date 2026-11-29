@@ -4,6 +4,7 @@ import { PLUS3_PAYS, plus3Edge } from '../sidebets.js';
 import { state, save, addAnswer, recordCell } from '../store.js';
 import { h, header, cardEl, ACTIONS, signed, fr, keys, stepper } from '../ui.js';
 import { chartTable, legend, rulesText, SECTION_TITLES } from '../chart.js';
+import { dealerFigure, shoeEl, discardEl, chipStack, flyFromShoe, celebrate } from '../scene.js';
 import { VERSION } from '../version.js';
 
 // Mise minimale annoncée par le Pharaon : 10. Les autres limites sont des valeurs du jeu.
@@ -14,6 +15,7 @@ const CHIPS = [5, 10, 25, 50, 100];
 const SPEEDS = [[1100, '🐢 Lent'], [700, '🃏 Normal'], [350, '🐇 Rapide'], [0, '⚡ Direct']];
 const SVG = 'http://www.w3.org/2000/svg';
 const LEGAL_KEY = { H: 'hit', S: 'stand', D: 'double', P: 'split', R: 'surrender' };
+const ICONS = { H: '+', S: '−', D: '×2', P: '⇆', R: '⚑' };
 
 // La table reste en mémoire quand on change d'écran : le sabot et le compte continuent.
 let table = null;
@@ -31,11 +33,12 @@ function loadSpots(saved) {
 /** Inscriptions arquées du tapis. */
 function feltPrint(rules) {
   const lines = [
-    ['M 20 40 Q 300 100 580 40', 'print-big', 'BLACKJACK PAIE 3 POUR 2'],
-    ['M 20 76 Q 300 136 580 76', 'print-small', rules.dealer === 'S17' ? 'LE CROUPIER TIRE SUR 16 ET RESTE SUR 17' : 'LE CROUPIER TIRE SUR 17 SOUPLE'],
+    ['M 20 32 Q 300 90 580 32', 'print-big', 'BLACKJACK PAIE 3 POUR 2'],
+    ['M 20 62 Q 300 120 580 62', 'print-small', rules.dealer === 'S17' ? 'LE CROUPIER TIRE SUR 16 ET RESTE SUR 17' : 'LE CROUPIER TIRE SUR 17 SOUPLE'],
+    ['M 60 104 Q 300 152 540 104', 'print-insurance', 'ASSURANCE PAIE 2 CONTRE 1'],
   ];
   const svg = document.createElementNS(SVG, 'svg');
-  svg.setAttribute('viewBox', '0 0 600 116');
+  svg.setAttribute('viewBox', '0 0 600 142');
   svg.setAttribute('class', 'print');
   svg.setAttribute('aria-hidden', 'true');
   lines.forEach(([d, cls, text], i) => {
@@ -51,6 +54,10 @@ function feltPrint(rules) {
     along.setAttribute('text-anchor', 'middle');
     along.textContent = text;
     label.append(along);
+    if (cls === 'print-insurance') {
+      path.setAttribute('class', 'ribbon');
+      path.removeAttribute('fill');
+    }
     svg.append(path, label);
   });
   return svg;
@@ -111,6 +118,10 @@ export function tableScreen(root) {
     persist();
     render();
     latest = null;
+    if (table.phase === 'done') {
+      const blackjack = table.hands.some((x) => x.label === 'Blackjack !');
+      if (blackjack || table.result.net > 0) celebrate(body.querySelector('.felt'), blackjack);
+    }
   }
   /** Montre les cartes sorties depuis `from` dans le journal du moteur. */
   function animate(from) {
@@ -335,10 +346,9 @@ export function tableScreen(root) {
     render();
   } }), ` ${label}`);
 
-  const chipColor = (amount) => CHIPS.filter((v) => v <= amount).pop() || CHIPS[0];
   const spotButton = (index, kind, amount, label) => h(`button.${kind === 'main' ? 'spot' : 'side'}${amount ? '.filled' : ''}`,
     { onclick: () => place(index, kind), 'aria-label': `${label}, case ${index + 1}${amount ? `, ${amount} jetons` : ''}` },
-    amount ? h('span.chip', { 'data-v': chipColor(amount) }, String(amount)) : h('span', kind === 'main' ? String(index + 1) : '2+1'));
+    amount ? chipStack(amount, CHIPS) : h('span.hint', kind === 'main' ? String(index + 1) : '2+1'));
 
   function betRow() {
     return h('div.seats.betting', spots.map((s, i) => h(`div.place.p${i}`,
@@ -357,10 +367,12 @@ export function tableScreen(root) {
           const cards = hand.cards.filter(onFelt);
           const { total, soft } = handInfo(cards);
           const active = !dealing() && (asked || (live && table.phase === 'play' && i === table.active));
+          const finished = table.phase === 'done' && !dealing();
           return h(`div.hand${active ? '.active' : ''}`,
+            finished ? h(`span.flag.${hand.pay > hand.bet ? 'win' : hand.pay === hand.bet ? 'push' : 'lose'}`, hand.label.replace(' !', '')) : null,
             fan(cards, -1, latest),
-            h('small.total', cards.length ? `${soft && total < 21 ? `${total - 10}/${total}` : total} · ${hand.bet}` : `· ${hand.bet}`),
-            table.phase === 'done' && !dealing() ? h(`span.tag.${hand.pay > hand.bet ? 'win' : hand.pay === hand.bet ? 'push' : 'lose'}`, hand.label) : null);
+            cards.length ? h(`span.score${total > 21 ? '.over' : ''}`, soft && total < 21 ? `${total - 10}/${total}` : String(total)) : null,
+            h('span.stake', chipStack(hand.bet, CHIPS)));
         }),
         box.side && !dealing() ? h(`span.sidetag.${box.side.pay ? 'win' : 'lose'}`, { title: box.side.label },
           box.side.pay ? `${box.side.label} +${box.side.pay - box.side.stake}` : `2+1 −${box.side.stake}`) : null,
@@ -406,8 +418,9 @@ export function tableScreen(root) {
       const up = table.dealer[0].r;
       const list = ['H', 'S', 'D', 'P', ...(surrender ? ['R'] : [])];
       return [h('p.center.turn', `${boxName(hand.box)}${part} : ${total}${soft ? ' souple' : ''} contre ${up === 'A' ? 'As' : up}`),
-        h('div.choices', { style: `--cols:${list.length === 5 ? 3 : 2}` }, list.map((a) =>
-          h('button.btn.choice', { disabled: !legal[LEGAL_KEY[a]], onclick: () => play(a) }, ACTIONS[a].label, h('kbd', ACTIONS[a].key.toUpperCase()))))];
+        h('div.moves', list.map((a) =>
+          h(`button.move.m${a}`, { disabled: !legal[LEGAL_KEY[a]], onclick: () => play(a) },
+            h('span.icon', { 'aria-hidden': 'true' }, ICONS[a]), h('span.label', ACTIONS[a].label), h('kbd', ACTIONS[a].key.toUpperCase()))))];
     }
     if (table.bankroll < UNIT) {
       return [h('p.center', 'Plus de jetons !'),
@@ -438,15 +451,14 @@ export function tableScreen(root) {
       ? table.startBankroll - table.hands.reduce((n, x) => n + x.bet, 0) - table.boxes.reduce((n, b) => n + b.plus3 + b.insurance, 0)
       : table.bankroll;
     const felt = h('div.felt.casino',
-      h('div.shoe-info', `Sabot : ${shownShoe()} cartes`),
+      h('div.stage', discardEl(), dealerFigure(), shoeEl(shownShoe()),
+        banner() ? h('div.banner', { 'aria-live': 'polite' }, banner()) : null),
       countBadge(),
-      banner() ? h('div.banner', { 'aria-live': 'polite' }, banner()) : null,
       h('div.dealer',
-        showCards ? [fan(dealerCards, faceDown ? 1 : -1, latest), h('small', visible.length ? `Croupier · ${handInfo(visible).total}` : 'Croupier')]
+        showCards ? [fan(dealerCards, faceDown ? 1 : -1, latest), visible.length ? h('span.score', String(handInfo(visible).total)) : null]
           : h('small', 'Choisis un jeton, puis touche les cases à jouer')),
-      feltPrint(table.rules),
-      showCards ? playRow() : betRow(),
-      result());
+      h('div.middle', feltPrint(table.rules), result()),
+      showCards ? playRow() : betRow());
 
     body.replaceChildren(
       h('div.quiz-status', h('span', `💰 ${bank} jetons`), h('span', prefs.decisions ? `Précision : ${Math.round((prefs.good / prefs.decisions) * 100)} % (${prefs.decisions})` : '')),
@@ -464,6 +476,7 @@ export function tableScreen(root) {
       felt,
       h(`div.coach${note ? (note.ok ? '.good' : '.bad') : ''}`, { 'aria-live': 'polite' }, note ? note.text : ''),
       h('div.actions', controls()));
+    flyFromShoe(body);
     // La main à jouer reste visible quand les mains séparées allongent le tapis.
     if (table.phase === 'play' && !dealing()) body.querySelector('.hand.active')?.scrollIntoView({ block: 'nearest' });
   }

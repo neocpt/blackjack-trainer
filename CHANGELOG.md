@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 1.5.0 (29/11/2026) : nouvelle apparence de la table
+- Tapis bleu avec rebord en bois, croupier et râtelier de jetons, sabot d’où partent les cartes.
+- Inscriptions en arc, cases lumineuses, piles de jetons, totaux en pastilles, étiquettes de résultat.
+- Boutons d’action ronds ; confettis après un gain.
+- Thème « Salon » (bleu et or), nouveau défaut ; les autres thèmes restent au choix.
+
 ## 1.4.3 (29/11/2026)
 - Après une mise à jour, le navigateur pouvait réutiliser d’anciens fichiers pendant 10 minutes, même en rechargeant.
   Chaque fichier porte désormais le numéro de version dans son adresse.

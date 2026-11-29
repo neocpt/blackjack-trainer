@@ -1,5 +1,13 @@
 /* ---- Thèmes (liste dans js/themes.js) ---- */
-:root, [data-theme="nuit"] { --rail: #454c66;
+:root, [data-theme="salon"] { --rail: #6b3f22;
+  --bg: #0a1020; --glow: #1b2a52; --panel: #131b30; --panel2: #1f2a47; --field: #0c1324;
+  --text: #f4f6ff; --muted: #a6b2d4; --accent: #f6c453; --on-accent: #241600; --on-accent-soft: #55390a;
+  --good: #4bd68f; --bad: #ff7d7d;
+  --felt: #0d4a78; --felt2: #1873b4; --felt-text: #dbeeff;
+  --line: #f6c4532b; --soft: #ffffff14; --overlay: #060a14c4; --highlight: #fff;
+  color-scheme: dark;
+}
+[data-theme="nuit"] { --rail: #454c66;
   --bg: #0f1117; --glow: #1b2032; --panel: #181b25; --panel2: #262b3a; --field: #11131b;
   --text: #f1f3f9; --muted: #9ea6bb; --accent: #8ea6ff; --on-accent: #0b1030; --on-accent-soft: #2a356b;
   --good: #46d18a; --bad: #ff7a7a;
@@ -354,3 +362,160 @@ select.speed { width: auto; padding: 4px 4px; font-size: 16px; border-radius: 8p
 }
 
 .btn.update { position: fixed; left: 12px; right: 12px; top: calc(8px + env(safe-area-inset-top)); z-index: 20; max-width: 616px; margin: 0 auto; box-shadow: 0 4px 14px #000a; font-size: .85rem; }
+
+/* ======== Scène de la table : mêmes couleurs quel que soit le thème ======== */
+.felt.casino {
+  --felt-text: #e3f2ff; --text: #fff; --accent: #ffd35a; --soft: #ffffff1a; --overlay: #04101fcc; --line: #ffd35a40; --highlight: #fff; --good: #4bd68f; --bad: #ff8585; --bg: #08111f;
+  isolation: isolate; overflow: hidden; color: #fff;
+  background:
+    radial-gradient(60% 38% at 50% 34%, #ffffff24, transparent 70%),
+    radial-gradient(130% 100% at 50% 8%, #1d86c9 0%, #11659f 42%, #083c66 78%, #052843 100%);
+  border: 3px solid #e3bd6a; border-top-width: 2px;
+  /* Rebord : filet doré, bois verni puis cuir. */
+  box-shadow: inset 0 0 0 2px #0a2f4f, inset 0 0 34px #00000066, 0 0 0 5px #7a4522, 0 0 0 7px #b9793f, 0 0 0 9px #5c3217, 0 0 0 14px #17120f, 0 10px 24px 12px #00000080;
+  margin: 6px 11px 20px; width: auto; align-self: stretch;
+}
+.felt.casino::before { /* grain du tapis */
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .5;
+  background-image: radial-gradient(#ffffff12 .6px, transparent .7px), radial-gradient(#00000026 .6px, transparent .7px);
+  background-size: 4px 4px, 5px 5px;
+}
+.stage { position: relative; width: 100%; height: 58px; display: flex; justify-content: center; flex: none; }
+.croupier { width: 196px; margin-top: -6px; }
+.croupier svg, .shoe svg, .discard svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 3px 3px #0007); }
+.shoe { position: absolute; right: 2px; top: 0; width: 58px; display: flex; flex-direction: column; align-items: center; }
+.shoe > div { width: 100%; }
+.shoe-info { width: 76px; margin-top: -2px; text-align: center; line-height: 1.15; font-size: .64rem; color: var(--felt-text); }
+.discard { position: absolute; left: 6px; top: 6px; width: 44px; }
+.casino .dealer { min-height: 76px; gap: 2px; margin-top: -4px; }
+.casino .card { background: linear-gradient(160deg, #fff 55%, #e9e6dc); box-shadow: 0 5px 9px #00000080, 0 1px 0 #fff inset; }
+.casino .card.back { background: radial-gradient(circle, #ffd35a55 0 18%, transparent 19%), repeating-linear-gradient(45deg, #8d1d2c 0 4px, #b3263d 4px 8px); }
+.casino .fan > .card:nth-child(even) { transform: rotate(2.5deg); }
+.casino .fan > .card:nth-child(odd) { transform: rotate(-2deg); }
+.casino .dealer .fan > .card { transform: none; }
+
+/* Inscriptions jaunes en arc */
+.print .print-big { fill: #ffe08a; font-family: Georgia, "Times New Roman", serif; font-size: 34px; }
+.print .print-small { fill: #e3f2ff; font-size: 19px; opacity: .85; }
+.print .print-insurance { fill: #ffd35a; font-size: 21px; letter-spacing: 3px; }
+.print .ribbon { fill: none; stroke: #ffd35a; stroke-width: 34; stroke-opacity: .13; transform: translateY(-7px); }
+
+/* Cases lumineuses et piles de jetons */
+.casino .spot, .casino .side { border: 2px solid #bfe3ff99; background: radial-gradient(circle at 50% 40%, #ffffff2e, #ffffff08 70%); box-shadow: 0 0 10px #7cc8ff40, inset 0 0 10px #7cc8ff33; }
+.casino .spot { aspect-ratio: 1 / .82; }
+.casino .side { height: 38px; }
+.casino .spot.filled, .casino .side.filled { border-color: #ffd35a; box-shadow: 0 0 14px #ffd35a8c, inset 0 0 12px #ffd35a59; }
+.stack-chips { position: relative; display: block; width: 38px; height: 38px; }
+.disc, .amount { position: absolute; left: 0; width: 38px; border-radius: 50%; bottom: calc(var(--i) * 4px - 2px); }
+.disc, .amount { height: 24px; }
+.disc { background: var(--chip, #1d4ed8); border: 2px dashed #ffffffcc; box-shadow: 0 3px 0 #00000066; }
+.amount { display: grid; place-items: center; font: 800 .78rem system-ui, sans-serif; color: #fff; text-shadow: 0 1px 2px #000, 0 0 3px #000; bottom: calc(var(--i) * 4px - 6px); }
+.disc[data-v="5"] { --chip: #6d28d9; } .disc[data-v="10"] { --chip: #1d4ed8; } .disc[data-v="25"] { --chip: #15803d; }
+.disc[data-v="50"] { --chip: #c2410c; } .disc[data-v="100"] { --chip: #171717; }
+.side .stack-chips { transform: scale(.78); }
+.hand .stake { display: block; height: 28px; margin-top: 1px; }
+.hand .stake .stack-chips { transform: scale(.78); transform-origin: top center; }
+.chip.pick { background: radial-gradient(circle at 50% 40%, #ffffff40 0 38%, transparent 39%), var(--chip); box-shadow: 0 4px 0 #00000080, 0 6px 10px #0006; }
+
+/* Pastille de total et drapeau de résultat */
+.score { display: inline-block; min-width: 30px; padding: 1px 7px; border-radius: 99px; background: linear-gradient(#ffe08a, #f0b52f); color: #2a1800; font: 800 .78rem/1.35 system-ui, sans-serif; text-align: center; box-shadow: 0 2px 4px #0008; }
+.score.over { background: linear-gradient(#ff9d9d, #e0494f); color: #2b0505; }
+.hand { position: relative; }
+.hand.active { border-color: #ffd35a; background: #ffd35a1f; box-shadow: 0 0 14px #ffd35a80; }
+.flag { position: relative; z-index: 1; margin-bottom: 4px; padding: 2px 6px; border-radius: 6px; font: 800 .66rem/1.25 system-ui, sans-serif; text-align: center; text-transform: uppercase; background: var(--c); color: #1c1200; box-shadow: 0 3px 6px #0009; animation: pop .35s cubic-bezier(.2, 1.6, .4, 1) both; }
+.flag::after { content: ""; position: absolute; left: 50%; bottom: -5px; margin-left: -5px; border: 5px solid transparent; border-bottom: 0; border-top-color: var(--c); }
+.flag.win { --c: #ffd35a; } .flag.push { --c: #cfe6ff; } .flag.lose { --c: #ff8585; }
+.casino .net { font-size: 1.15rem; border: 1px solid #ffd35a66; animation: pop .4s cubic-bezier(.2, 1.6, .4, 1) both; }
+.casino .count-badge { color: #fff; }
+@keyframes pop { from { transform: scale(.3); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes deal-in { from { transform: translate(var(--dx, 90px), var(--dy, -60px)) rotate(35deg) scale(.7); opacity: .2; } to { opacity: 1; } }
+
+/* Boutons d'action ronds */
+.moves { display: flex; justify-content: center; align-items: flex-start; gap: 6px; }
+.move { display: flex; flex: 1 1 0; max-width: 96px; min-width: 0; flex-direction: column; align-items: center; gap: 3px; padding: 2px 0; border: 0; background: none; color: var(--text); font: 700 .78rem system-ui, sans-serif; cursor: pointer; touch-action: manipulation; user-select: none; }
+.move .icon { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; font-size: 1.45rem; font-weight: 900; color: #fff; text-shadow: 0 1px 2px #0009;
+  background: radial-gradient(circle at 50% 28%, #ffffff73, transparent 42%), var(--m); border: 3px solid #ffffffb3; box-shadow: 0 5px 0 #00000073, 0 8px 14px #0007; }
+.move:active:not(:disabled) .icon { transform: translateY(3px); box-shadow: 0 2px 0 #00000073; }
+.move:disabled { opacity: .3; cursor: default; }
+.mH { --m: #16984f; } .mS { --m: #d33a45; } .mD { --m: #d98a0b; } .mP { --m: #2f6fe0; } .mR { --m: #6b7280; }
+
+/* Fête après un gain */
+.party { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 5; }
+.party i { position: absolute; top: -14px; left: calc(var(--x) * 1%); width: 8px; height: 13px; border-radius: 2px; background: var(--c); animation: fall 1.7s var(--d) cubic-bezier(.3, .1, .7, 1) both; }
+.party i.coin { width: 15px; height: 15px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff3bd, #f0b52f 60%, #a86f0a); }
+@keyframes fall { from { transform: translateY(0) rotate(0); opacity: 1; } 80% { opacity: 1; } to { transform: translateY(380px) rotate(var(--r)); opacity: 0; } }
+
+@media (max-height: 700px) {
+  .stage { height: 46px; }
+  .croupier { width: 156px; }
+  .shoe { width: 46px; }
+  .discard { width: 36px; }
+  .casino .dealer { min-height: 66px; }
+  .casino .print { max-width: 288px; margin: -6px 0 -8px; }
+  .move .icon { width: 50px; height: 50px; font-size: 1.25rem; }
+}
+@media (min-width: 960px) {
+  .stage { height: 88px; }
+  .croupier { width: 300px; }
+  .shoe { width: 92px; right: 24px; top: 8px; }
+  .discard { width: 68px; left: 28px; top: 14px; }
+  .shoe-info { width: 120px; font-size: .75rem; }
+  .move .icon { width: 68px; height: 68px; font-size: 1.7rem; }
+}
+@media (min-width: 960px) and (max-height: 850px) {
+  .stage { height: 62px; }
+  .croupier { width: 210px; }
+  .shoe { width: 66px; top: 0; }
+  .discard { width: 50px; }
+  .move .icon { width: 56px; height: 56px; }
+}
+@media (prefers-reduced-motion: reduce) { .flag, .casino .net { animation: none; } }
+
+/* ---- La table et ses boutons tiennent dans l'écran ---- */
+.casino .seats.playing .number { width: 18px; height: 18px; font-size: .62rem; }
+.casino .seats.playing .place { gap: 2px; }
+.flag { margin-bottom: 3px; padding: 1px 4px; font-size: .6rem; letter-spacing: -.2px; }
+@media (max-height: 700px) {
+  .stage { height: 40px; }
+  .croupier { width: 138px; }
+  .casino .dealer { min-height: 62px; }
+  .casino .print { max-width: 262px; }
+  .casino .seats.playing .number { display: none; }
+  .hand .stake { height: 22px; }
+  .hand .stake .stack-chips { transform: scale(.62); }
+  .felt.casino { margin: 4px 11px 14px; }
+  .casino .net { font-size: .95rem; }
+  .coach:empty { display: none; }
+}
+@media (min-width: 960px) and (max-height: 850px) {
+  /* Écran de PC peu haut : une seule rangée d'options et une seule rangée de commandes. */
+  .table-body .tools { display: inline-flex; vertical-align: middle; margin-right: 18px; }
+  .table-body .tools.second { gap: 18px; }
+  .table-body > .quiz-status { margin-bottom: 2px; }
+  .stage { height: 50px; }
+  .croupier { width: 172px; }
+  .casino .dealer { min-height: 66px; }
+  .dealer .fan { --cw: 44px; --step: 50px; }
+  .seats.n1 .fan, .seats.n2 .fan, .seats.n3 .fan, .seats.n4 .fan, .seats.n5 .fan { --cw: 44px; --step: 18px; }
+  .casino .print { max-width: 300px; margin: -8px 0 -10px; }
+  .casino .spot { max-width: 60px; }
+  .casino .seats.playing .number { display: none; }
+  .hand .stake { height: 22px; }
+  .hand .stake .stack-chips { transform: scale(.62); }
+  .felt.casino { margin: 4px 14px 16px; gap: 1px; }
+  .coach { min-height: 1.6em; margin: 0; }
+  .table-body .actions { max-width: none; min-height: 84px; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 16px; }
+  .table-body .actions .rack { width: 340px; margin: 0; }
+  .table-body .actions .betbar { width: 360px; margin: 0; }
+  .table-body .actions p { margin: 0; }
+  .table-body .actions .btn.wide { width: auto; margin: 0; }
+  .move .icon { width: 48px; height: 48px; font-size: 1.2rem; }
+}
+
+/* Message et résultat posés par-dessus le tapis : ils ne repoussent rien. */
+.stage .banner { position: absolute; left: 4px; right: 4px; bottom: -6px; z-index: 4; text-align: center; }
+.middle { position: relative; display: flex; justify-content: center; width: 100%; }
+.casino .middle .net { position: absolute; left: 0; right: 0; bottom: 2px; z-index: 3; width: max-content; max-width: 96%; margin: 0 auto; }
+.casino .count-badge.invisible { height: 0; padding: 0; border: 0; overflow: hidden; }
+.casino .middle .net { background: #04101ff7; }
+.casino .count-badge:not(.invisible) + .dealer { margin-top: 2px; }

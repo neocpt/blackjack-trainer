@@ -11,7 +11,8 @@ const fresh = () => ({
   cells: {},          // case du tableau -> { n, w } (w = poids d'erreur)
   rules: { ...DEFAULT_RULES },
   unlockAll: false,
-  theme: 'nuit',
+  theme: 'salon',
+  themeVersion: 2,
   streak: { last: '', days: 0 },
   table: { bankroll: 1000, hands: 0, decisions: 0, good: 0, countAsked: 0, countGood: 0, showCount: false, coach: true, counter: false, chip: 10, lastBets: null, speed: 700 },
   answers: 0,
@@ -29,8 +30,14 @@ function merge(base, saved) {
   return base;
 }
 
+/** 1.5.0 : les sauvegardes restées sur l'ancien thème par défaut passent une fois au thème « Salon ». */
+function migrate(saved) {
+  if (saved && !saved.themeVersion) return { ...saved, theme: !saved.theme || saved.theme === 'nuit' ? 'salon' : saved.theme, themeVersion: 2 };
+  return saved;
+}
+
 function load() {
-  try { return merge(fresh(), JSON.parse(localStorage.getItem(KEY))); }
+  try { return merge(fresh(), migrate(JSON.parse(localStorage.getItem(KEY)))); }
   catch { return fresh(); }
 }
 
@@ -61,7 +68,7 @@ function assignInto(target, source) {
 /** Fusionne une progression venue d'un autre appareil. */
 export function applyRemote(data) {
   const before = JSON.stringify(state);
-  assignInto(state, mergeProgress(state, merge(fresh(), data)));
+  assignInto(state, mergeProgress(state, merge(fresh(), migrate(data))));
   persist();
   if (JSON.stringify(state) !== before) window.dispatchEvent(new CustomEvent('bjt-synced'));
 }
@@ -139,7 +146,7 @@ export function exportCode() {
 export function importCode(code) {
   const data = JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
   if (typeof data.xp !== 'number' || typeof data.stars !== 'object') throw new Error('Code invalide');
-  Object.assign(state, merge(fresh(), data));
+  Object.assign(state, merge(fresh(), migrate(data)));
   save();
 }
 export function reset() {
