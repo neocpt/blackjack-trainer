@@ -37,7 +37,7 @@ export function home(root) {
     h('nav.menu',
       item('#/strategy', '📋', 'Le tableau', `Stratégie de base · ${track(STRATEGY_LEVELS)}`),
       item('#/counting', '🧮', 'Le comptage', `Méthode Hi-Lo · ${track(COUNT_LEVELS)}`),
-      item('#/table', '🃏', 'La table', 'Partie complète avec coach'),
+      item('#/table', '🃏', 'La table', 'Jusqu’à 5 mains, pari 2+1, coach'),
       item('#/rules', '📖', 'Règles et lexique', 'Comprendre le jeu et les mots'),
       item('#/stats', '📈', 'Mes progrès', 'Précision et points faibles'),
       item('#/settings', '⚙️', 'Réglages et aide', 'Thème, règles, sauvegarde, avis')),

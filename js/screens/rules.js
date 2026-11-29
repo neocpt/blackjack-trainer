@@ -46,6 +46,7 @@ const GLOSSARY = [
   ['Compte vrai', 'Compte courant divisé par le nombre de paquets restants.'],
   ['Déviation / indice', 'À partir d’un certain compte vrai (l’indice), le meilleur coup n’est plus celui du tableau.'],
   ['Unité', 'Ta mise de base. Les mises s’expriment en multiples de cette unité.'],
+  ['Pari 2+1 (21+3)', 'Pari annexe sur tes deux cartes et la première du croupier : couleur, tierce, brelan ou tierce flush. Il coûte cher à long terme.'],
 ];
 
 export function rulesScreen(root) {

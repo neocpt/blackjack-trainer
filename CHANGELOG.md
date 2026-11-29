@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 1.4.0 (29/11/2026) : table façon casino
+- Jusqu’à 5 mains, jetons de 5 à 100, tapis arrondi avec inscriptions.
+- Pari annexe 2+1 avec le barème français (30 / 20 / 10 / 5 pour 1) et son coût affiché (13,4 % à 6 jeux).
+- Cartes distribuées une par une (lent, normal, rapide, direct). Le compte affiché suit les cartes visibles.
+- Assurance case par case, ou la même réponse pour toutes.
+- 5 cartes brûlées après chaque mélange.
+- Sans carte cachée, les déviations de tirage restent actives (les doubles contre 10 et As sont retirés).
+
 ## 1.3.0 (29/11/2026) : synchronisation activée
 - Code joueur à 4 chiffres (Réglages et aide → Synchronisation), à saisir une seule fois par appareil.
 - Serveur Cloudflare Workers ; seules des empreintes d’adresses IP sont conservées pour limiter les essais.

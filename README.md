@@ -7,7 +7,7 @@ sur téléphone comme sur PC.
 
 - 10 niveaux sur le tableau, dont un examen chronométré, plus le tableau à remplir de mémoire.
 - 10 niveaux de comptage : valeurs, compte courant, paquets restants, compte vrai, mises, déviations.
-- Une table complète avec coach.
+- Une table façon casino : jusqu’à 5 mains, pari 2+1, cartes distribuées une à une, coach.
 - Les cases ratées reviennent plus souvent. XP, rangs et étoiles.
 - Règles réglables : S17/H17, double après séparation, abandon, avec ou sans carte cachée.
 - Installable sur l'écran d'accueil et utilisable hors ligne. La progression reste sur l'appareil

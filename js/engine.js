@@ -3,6 +3,7 @@ export const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q
 export const SUITS = ['♠', '♥', '♦', '♣'];
 export const UPS = ['2', '3', '4', '5', '6', '7', '8', '9', 'T', 'A'];
 
+/** Table du Pharaon (Lyon) : 6 jeux, reste sur tous les 17, deuxième carte du croupier cachée. */
 export const DEFAULT_RULES = { dealer: 'S17', das: true, surrender: false, hole: 'US', decks: 6 };
 
 export const value = (r) => (r === 'A' ? 11 : ['10', 'J', 'Q', 'K', 'T'].includes(r) ? 10 : Number(r));
@@ -163,8 +164,16 @@ export const DEVIATIONS = [
 ];
 export const INSURANCE_INDEX = 3;
 
-/** Les indices de déviation ne sont valables que pour un croupier S17 avec carte cachée. */
-export const deviationsApply = (rules) => rules.dealer === 'S17' && rules.hole === 'US';
+/** Les indices de déviation du jeu sont prévus pour un croupier qui reste sur 17 souple (S17). */
+export const deviationsApply = (rules) => rules.dealer === 'S17';
+
+/**
+ * Sans carte cachée, tirer ou rester se décide comme avec carte cachée (un blackjack du croupier
+ * coûte la mise dans les deux cas), et contre 2 à 9 il n'y a aucune différence. Seuls les doubles
+ * et séparations contre 10 ou As changent : on les retire.
+ */
+export const deviationValid = (d, rules) => deviationsApply(rules)
+  && !(rules.hole === 'ENHC' && ['D', 'P'].includes(d.at) && ['T', 'A'].includes(upKey(d.up)));
 
 /** Déviation qui concerne la main, sachant l'action `basic` du tableau. */
 export function deviationFor(cards, up, basic) {
@@ -186,7 +195,7 @@ export function coachDecision(cards, up, rules, can, tc, counter) {
   const plain = { expected: basic, basic, deviation: null };
   if (!counter || !deviationsApply(rules)) return plain;
   const dev = deviationFor(cards, up, basic);
-  if (!dev) return plain;
+  if (!dev || !deviationValid(dev, rules)) return plain;
   const wanted = tc >= dev.index ? dev.at : dev.below;
   const allowed = { H: true, S: true, D: can.double, P: can.split, R: can.surrender }[wanted];
   return wanted !== basic && allowed ? { expected: wanted, basic, deviation: dev } : plain;

@@ -12,7 +12,7 @@ export const STRATEGY_LEVELS = [
     tip: ['Croupier <b>2 à 6</b> : il est faible, il risque de sauter, tu <b>restes</b>.', 'Croupier <b>7 à As</b> : il est fort, tu <b>tires</b>.', 'Exception : avec <b>12</b>, tu tires aussi contre 2 et 3.'] },
   { id: 's3', title: 'Doubler', desc: '9, 10 et 11',
     cells: [['hard', [9, 10, 11]]],
-    tip: ['<b>11</b> : ton meilleur total pour doubler (regarde le tableau pour le cas contre l’As).', '<b>10</b> : double contre 2 à 9.', '<b>9</b> : double seulement contre 3 à 6.'] },
+    tip: ['<b>11</b> : ton meilleur total pour doubler. Sans carte cachée, on tire contre 10 et As.', '<b>10</b> : double contre 2 à 9.', '<b>9</b> : double seulement contre 3 à 6.'] },
   { id: 's4', title: 'Bilan mains dures', desc: 'Tous les totaux sans As',
     cells: [['hard', range(8, 18)]],
     tip: ['Mélange des trois premiers niveaux.'] },
@@ -24,7 +24,7 @@ export const STRATEGY_LEVELS = [
     tip: ['<b>A,7</b> est la main piège : elle peut doubler, rester ou tirer selon le croupier.', '<b>A,8</b> et <b>A,9</b> : presque toujours rester.'] },
   { id: 's7', title: 'Paires faciles', desc: 'As, 8, 5 et bûches',
     cells: [['pair', ['5', '8', 'T', 'A']]],
-    tip: ['<b>As</b> et <b>8</b> : on sépare (regarde dans le tableau les exceptions de tes règles).', '<b>10,10</b> : jamais séparer, 20 est excellent.', '<b>5,5</b> : jamais séparer, joue-le comme un 10.'] },
+    tip: ['<b>As</b> et <b>8</b> : on sépare. Sans carte cachée, exceptions : As contre As, et 8 contre 10 ou As, où l’on tire.', '<b>10,10</b> : jamais séparer, 20 est excellent.', '<b>5,5</b> : jamais séparer, joue-le comme un 10.'] },
   { id: 's8', title: 'Toutes les paires', desc: '2, 3, 4, 6, 7, 9 et le reste',
     cells: [['pair', ALL_PAIRS]],
     tip: ['2, 3 et 7 : on sépare surtout contre les cartes faibles et le 7.', '<b>9,9</b> : on sépare sauf contre 7, 10 et As.'] },
@@ -56,7 +56,7 @@ export const COUNT_LEVELS = [
   { id: 'c9', type: 'bet', title: 'Bien miser', desc: 'Adapter la mise au compte', questions: 15,
     tip: ['Un compte vrai élevé = beaucoup de 10 et d’As restants : l’avantage passe de ton côté.', 'Échelle d’exemple : ≤+1 → <b>1</b> · +2 → <b>2</b> · +3 → <b>4</b> · +4 → <b>6</b> · ≥+5 → <b>8</b> unités.'] },
   { id: 'c10', type: 'deviation', title: 'Les déviations', desc: 'Quand le compte change la décision', questions: 20,
-    tip: ['Certaines décisions changent quand le compte vrai atteint un seuil (« indice »).', 'À connaître d’abord : <b>assurance</b> à partir de +3, <b>16 contre 10</b> rester à partir de 0, <b>15 contre 10</b> rester à partir de +4.', 'Ces indices valent pour un croupier qui <b>reste sur 17 souple (S17)</b> et <b>avec carte cachée</b>. Avec d’autres règles, certains changent.', 'Quand le tableau dit d’abandonner (si c’est autorisé), l’abandon reste prioritaire.'] },
+    tip: ['Certaines décisions changent quand le compte vrai atteint un seuil (« indice »).', 'À connaître d’abord : <b>assurance</b> à partir de +3, <b>16 contre 10</b> rester à partir de 0, <b>15 contre 10</b> rester à partir de +4.', 'Ces indices valent pour un croupier qui <b>reste sur 17 souple (S17)</b>. Sans carte cachée, les doubles et séparations contre 10 ou As sont retirés.', 'Quand le tableau dit d’abandonner (si c’est autorisé), l’abandon reste prioritaire.'] },
 ];
 
 export const ALL_LEVELS = [...STRATEGY_LEVELS, ...COUNT_LEVELS];

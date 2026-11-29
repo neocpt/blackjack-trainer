@@ -20,6 +20,25 @@ Les points traités sont listés dans le CHANGELOG (1.1.0).
   Décision : développé (voir `server/LISEZMOI.md`), activé en 1.3.0 sur Cloudflare Workers ; le propriétaire a accepté que l’adresse du serveur soit visible.
   À savoir : 4 chiffres se devinent ; les essais sont limités côté serveur.
 
+## Retour du propriétaire, table façon casino (29/11/2026)
+- « Pas exactement comme cette table [capture d’un jeu en ligne] mais un affichage avec plusieurs mains, les side bets
+  et les mêmes règles que le casino Partouche Lyon. » Puis : « la deuxième carte du croupier est cachée et le side bet c’est 2+1 »
+  et « une certaine lenteur dans la distribution des cartes ».
+- Décision (1.4.0) : 5 mains, 2+1 seul, carte cachée par défaut, distribution progressive. Aucun logo ni visuel repris.
+
+### Ce qui est vérifié et ce qui ne l’est pas
+Pages ouvertes le 29/11/2026 :
+- casino-lyonpharaon.partouche.com/jeux/black-jack : black-jack traditionnel dès 20h30, à partir de 10 € ; 4 tables sur l’accueil.
+  Le site ne publie ni les paris annexes ni le règlement intérieur de la table.
+- Légifrance, arrêté du 14/05/2007, article 55-4 (en vigueur depuis le 06/10/2021) : 6 jeux, 5 cartes brûlées, talon d’au moins
+  un jeu, reste sur 17, double sur toutes les mains, paires, assurance, barème « 2 + 1 cartes ».
+  Il décrit un croupier qui ne prend qu’une carte au départ ; le propriétaire confirme une seconde carte cachée : **son
+  information est retenue**.
+
+À confirmer à la table : le croupier vérifie-t-il son blackjack avant que les joueurs jouent ? (le jeu suppose que oui ;
+sinon les doubles et séparations sont perdus et il faut choisir « sans carte cachée »), barème 2+1 affiché, abandon,
+limites de mise (500 par case et 5 à 100 sur le 2+1 sont des valeurs du jeu).
+
 ## Idées gardées pour plus tard
 | Idée | Demandée par |
 | --- | --- |

@@ -1,6 +1,6 @@
-import { makeShoe, hiLo, countOf, trueCount, betUnits, DEVIATIONS, INSURANCE_INDEX, RANKS, SUITS } from '../engine.js';
+import { makeShoe, hiLo, countOf, trueCount, betUnits, DEVIATIONS, INSURANCE_INDEX, RANKS, SUITS, deviationValid, deviationsApply } from '../engine.js';
 import { COUNT_LEVELS, levelById } from '../levels.js';
-import { isUnlocked, addAnswer, finishLevel, visit } from '../store.js';
+import { state, isUnlocked, addAnswer, finishLevel, visit } from '../store.js';
 import { h, header, cardEl, cardsEl, stepper, signed, fr, rankText, keys, ACTIONS } from '../ui.js';
 import { runQuiz, resultPanel } from '../quiz.js';
 import { levelList } from './home.js';
@@ -94,8 +94,9 @@ const makers = {
         };
       }
       // Les indices les plus rentables (début de liste) reviennent le plus souvent.
-      let d = DEVIATIONS[Math.floor(Math.random() ** 1.5 * DEVIATIONS.length)];
-      while (d === last) d = pick(DEVIATIONS);
+      const list = deviationList();
+      let d = list[Math.floor(Math.random() ** 1.5 * list.length)];
+      while (d === last) d = pick(list);
       last = d;
       const tc = d.index + int(-3, 2);
       return {
@@ -110,6 +111,11 @@ const makers = {
     };
   },
 };
+
+/** Indices valables pour les règles choisies (liste S17 complète si le croupier tire sur 17 souple). */
+function deviationList() {
+  return deviationsApply(state.rules) ? DEVIATIONS.filter((d) => deviationValid(d, state.rules)) : DEVIATIONS;
+}
 
 /** Défilement de cartes puis saisie du compte courant. */
 function runStream(root, { cards, ms, group, rounds = 3, levelId, retry, nextHref, autostart }) {
@@ -217,7 +223,7 @@ export function countingLevel(root, id) {
   body.append(h('div.panel.lesson', h('h2', level.desc), h('ul', level.tip.map((t) => h('li', { html: t }))),
     h('p.goal', goal), h('button.btn.primary.wide.go', { onclick: start }, 'Commencer'),
     level.type === 'deviation' ? h('details', h('summary', 'Voir tous les indices'),
-      h('ul', h('li', `Assurance : oui dès +${INSURANCE_INDEX}`), DEVIATIONS.map((d) => h('li', `${d.name} : ${ACTIONS[d.at].label.toLowerCase()} dès ${signed(d.index)}, sinon ${ACTIONS[d.below].label.toLowerCase()}`)))) : null));
+      h('ul', h('li', `Assurance : oui dès +${INSURANCE_INDEX}`), deviationList().map((d) => h('li', `${d.name} : ${ACTIONS[d.at].label.toLowerCase()} dès ${signed(d.index)}, sinon ${ACTIONS[d.below].label.toLowerCase()}`)))) : null));
   root.append(header(`Niveau ${i + 1} · ${level.title}`, '#/counting'), body);
   visit(id);
   body.querySelector('.go').focus({ preventScroll: true });

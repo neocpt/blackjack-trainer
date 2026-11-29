@@ -13,7 +13,7 @@ const fresh = () => ({
   unlockAll: false,
   theme: 'nuit',
   streak: { last: '', days: 0 },
-  table: { bankroll: 1000, hands: 0, decisions: 0, good: 0, countAsked: 0, countGood: 0, showCount: false, coach: true, counter: false },
+  table: { bankroll: 1000, hands: 0, decisions: 0, good: 0, countAsked: 0, countGood: 0, showCount: false, coach: true, counter: false, chip: 10, lastBets: null, speed: 700 },
   answers: 0,
   correct: 0,
   rewards: {},        // récompense -> jour du dernier gain

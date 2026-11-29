@@ -1,8 +1,8 @@
 // Réseau d'abord : les mises à jour arrivent tout de suite ; le cache sert hors ligne.
 // Tout nouveau fichier du jeu doit être ajouté à FILES (un test le vérifie).
-const CACHE = 'bjt-v2';
+const CACHE = 'bjt-v3';
 const FILES = ['./', 'index.html', 'css/style.css', 'manifest.webmanifest', 'icons/icon-192.png',
-  ...['app', 'engine', 'table-engine', 'levels', 'store', 'ui', 'chart', 'quiz', 'version', 'themes', 'config', 'sync', 'sync-merge'].map((f) => `js/${f}.js`),
+  ...['app', 'engine', 'table-engine', 'levels', 'store', 'ui', 'chart', 'quiz', 'version', 'themes', 'config', 'sync', 'sync-merge', 'sidebets'].map((f) => `js/${f}.js`),
   ...['home', 'strategy', 'counting', 'table', 'profile', 'rules'].map((f) => `js/screens/${f}.js`)];
 
 self.addEventListener('install', (e) => {

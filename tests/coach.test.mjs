@@ -1,7 +1,9 @@
 // Régressions signalées par les testeurs (coach de la table).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { coachDecision, DEFAULT_RULES as R } from '../js/engine.js';
+import { coachDecision, DEFAULT_RULES } from '../js/engine.js';
+
+const R = { ...DEFAULT_RULES, hole: 'US' };
 
 const cards = (...r) => r.map((x) => ({ r: x, s: '♠' }));
 const can = { double: true, split: true, surrender: false };
@@ -17,9 +19,17 @@ test('l’abandon n’est jamais écrasé par une déviation', () => {
   }
 });
 
-test('aucun indice S17 appliqué en H17 ou sans carte cachée', () => {
+test('aucun indice S17 appliqué en H17', () => {
   assert.equal(ask(['6', '5'], 'A', 0, { rules: { ...R, dealer: 'H17' } }), 'D');
-  assert.equal(ask(['6', '5'], 'A', 2, { rules: { ...R, hole: 'ENHC' } }), 'H');
+  assert.equal(ask(['10', '6'], '10', 5, { rules: { ...R, dealer: 'H17' } }), 'H');
+});
+
+test('sans carte cachée : indices de tirage gardés, doubles contre 10 et As retirés', () => {
+  const rules = { ...R, hole: 'ENHC' };
+  assert.equal(ask(['6', '5'], 'A', 6, { rules }), 'H');
+  assert.equal(ask(['6', '4'], '10', 6, { rules }), 'H');
+  assert.equal(ask(['10', '6'], '10', 1, { rules }), 'S');
+  assert.equal(ask(['5', '4'], '2', 2, { rules }), 'D');
 });
 
 test('5,5 se joue comme un 10 ; une paire séparée ne suit pas l’indice du total', () => {

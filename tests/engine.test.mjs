@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as E from '../js/engine.js';
 import { Table } from '../js/table-engine.js';
 
-const R = E.DEFAULT_RULES;
+const R = { ...E.DEFAULT_RULES, hole: 'US' };
 // Tableaux de référence 4-8 jeux, colonnes : 2 3 4 5 6 7 8 9 10 A
 const check = (cat, rows, rules) => {
   for (const [key, line] of Object.entries(rows)) {
@@ -152,7 +152,8 @@ test('mélange annoncé, historique des cartes cohérent avec le compte', () => 
     if (t.phase === 'insurance') t.insurance(false);
     while (t.phase === 'play') t.act(t.advice());
     assert.equal(E.countOf(t.seen), t.running);
-    assert.equal(t.seen.length + t.shoe.length, R.decks * 52);
+    assert.equal(t.seen.length + t.shoe.length + t.burned, R.decks * 52);
+    assert.equal(t.burned, 5);
   }
   assert.ok(shuffles > 3);
 });
