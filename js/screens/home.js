@@ -1,0 +1,41 @@
+import { STRATEGY_LEVELS, COUNT_LEVELS } from '../levels.js';
+import { state, rank, currentStreak, isUnlocked } from '../store.js';
+import { h, stars } from '../ui.js';
+import { VERSION } from '../version.js';
+
+export function levelList(levels, base) {
+  const current = levels.find((l) => !state.stars[l.id]);
+  return h('ol.levels', levels.map((l, i) => {
+    const open = isUnlocked(l.id);
+    const inner = [h('span.num', open ? String(i + 1) : '🔒'),
+      h('span.txt', h('b', l.title), h('small', l.desc)),
+      stars(state.stars[l.id] || 0)];
+    return h('li', open ? h(`a.level${l === current ? '.current' : ''}`, { href: base + l.id }, inner) : h('div.level.locked', inner));
+  }));
+}
+
+const track = (levels) => `${levels.filter((l) => state.stars[l.id]).length} / ${levels.length} niveaux`;
+const item = (href, icon, title, sub) => h('a.item', { href }, h('span.ico', icon), h('span', h('b', title), h('small', sub)));
+
+export function home(root) {
+  const r = rank();
+  const newcomer = !state.answers;
+  const resume = STRATEGY_LEVELS.find((l) => !state.stars[l.id]) || COUNT_LEVELS.find((l) => !state.stars[l.id]);
+  const resumeHref = resume ? `#/${resume.id[0] === 's' ? 'strategy' : 'counting'}/${resume.id}` : '#/table';
+  const days = currentStreak();
+  root.append(
+    h('div.hero', h('div.logo', { 'aria-hidden': 'true' }, '♠'), h('h1', 'Blackjack Trainer'),
+      h('p', 'Apprends le tableau, puis apprends à compter.')),
+    h('div.panel.profile',
+      h('div.row.between', h('b', `Rang ${r.level} · ${r.name}`), h('span', `${state.xp} XP`)),
+      h('div.bar', h('i', { style: `width:${r.progress * 100}%` })),
+      h('small', r.next ? `Prochain rang à ${r.next} XP` : 'Rang maximal !', days ? ` · 🔥 ${days} jour${days > 1 ? 's' : ''} d’affilée` : '')),
+    h('a.btn.primary.wide.resume', { href: resumeHref }, newcomer ? '▶ Commencer' : '▶ Continuer', resume ? h('small', resume.title) : null),
+    h('nav.menu',
+      item('#/strategy', '📋', 'Le tableau', `Stratégie de base · ${track(STRATEGY_LEVELS)}`),
+      item('#/counting', '🧮', 'Le comptage', `Méthode Hi-Lo · ${track(COUNT_LEVELS)}`),
+      item('#/table', '🃏', 'La table', 'Partie complète avec coach'),
+      item('#/stats', '📈', 'Mes progrès', 'Précision et points faibles'),
+      item('#/settings', '⚙️', 'Réglages et aide', 'Règles, sauvegarde, avis')),
+    h('p.foot', `v${VERSION} · Jeu d’entraînement, sans argent réel.`));
+}

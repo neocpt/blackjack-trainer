@@ -1,0 +1,42 @@
+import { home } from './screens/home.js';
+import { strategyHome, strategyLevel, practice, chartScreen, fillScreen } from './screens/strategy.js';
+import { countingHome, countingLevel, speedScreen, countdownScreen } from './screens/counting.js';
+import { tableScreen } from './screens/table.js';
+import { statsScreen, settingsScreen } from './screens/profile.js';
+
+// Un écran = une fonction (conteneur, paramètre) qui peut renvoyer sa fonction de nettoyage.
+const routes = {
+  '': home,
+  strategy: (root, id) => (id ? strategyLevel(root, id) : strategyHome(root)),
+  chart: chartScreen,
+  fill: fillScreen,
+  practice: (root) => practice(root, false),
+  mistakes: (root) => practice(root, true),
+  counting: (root, id) => (id ? countingLevel(root, id) : countingHome(root)),
+  speed: speedScreen,
+  countdown: countdownScreen,
+  table: tableScreen,
+  stats: statsScreen,
+  settings: settingsScreen,
+};
+
+const app = document.getElementById('app');
+let cleanup;
+
+function route() {
+  const [name = '', id] = location.hash.replace(/^#\/?/, '').split('/');
+  cleanup?.();
+  // Un conteneur neuf par écran : les minuteries d'un ancien écran ne peuvent plus l'altérer.
+  const root = document.createElement('div');
+  app.replaceChildren(root);
+  const result = (Object.hasOwn(routes, name) ? routes[name] : home)(root, id);
+  cleanup = typeof result === 'function' ? result : undefined;
+  window.scrollTo(0, 0);
+}
+
+window.addEventListener('hashchange', route);
+route();
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js').catch(() => { /* hors ligne indisponible, le jeu marche quand même */ });
+}
