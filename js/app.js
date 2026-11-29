@@ -2,6 +2,7 @@ import { home } from './screens/home.js';
 import { strategyHome, strategyLevel, practice, chartScreen, fillScreen } from './screens/strategy.js';
 import { countingHome, countingLevel, speedScreen, countdownScreen } from './screens/counting.js';
 import { tableScreen } from './screens/table.js';
+import { rulesScreen } from './screens/rules.js';
 import { statsScreen, settingsScreen } from './screens/profile.js';
 
 // Un écran = une fonction (conteneur, paramètre) qui peut renvoyer sa fonction de nettoyage.
@@ -16,6 +17,7 @@ const routes = {
   speed: speedScreen,
   countdown: countdownScreen,
   table: tableScreen,
+  rules: rulesScreen,
   stats: statsScreen,
   settings: settingsScreen,
 };

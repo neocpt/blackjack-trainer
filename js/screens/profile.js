@@ -20,7 +20,7 @@ export function statsScreen(root) {
       stat('Précision', pct(state.correct, state.answers)), stat('Série de jours', String(currentStreak())),
       stat('Mains à la table', String(t.hands)), stat('Décisions à la table', pct(t.good, t.decisions)), stat('Comptes justes', pct(t.countGood, t.countAsked))),
     h('p.rules', '✓ maîtrisée · ! à revoir · ✗ souvent ratée · point : jamais vue.'),
-    Object.keys(ROWS).map((cat) => h('section.panel', h('h2', SECTION_TITLES[cat]), heat(cat))),
+    ...Object.keys(ROWS).map((cat) => h('section.panel', h('h2', SECTION_TITLES[cat]), heat(cat))),
     h('a.btn.primary.wide', { href: '#/mistakes' }, 'Travailler mes erreurs'));
 }
 
@@ -45,13 +45,15 @@ export function settingsScreen(root) {
       status),
     h('section.panel', h('h2', 'Comment jouer'),
       h('ul',
+        h('li', h('a', { href: '#/rules' }, 'Les règles illustrées et le lexique')),
         h('li', 'But : battre le croupier sans dépasser 21. Les figures valent 10, l’As 1 ou 11.'),
         h('li', h('b', 'Tirer'), ' : une carte de plus. ', h('b', 'Rester'), ' : ne plus en prendre.'),
         h('li', h('b', 'Doubler'), ' : doubler la mise et recevoir une seule carte.'),
         h('li', h('b', 'Séparer'), ' : transformer une paire en deux mains.'),
         h('li', 'Le croupier tire jusqu’à 17 au moins.'),
         h('li', 'Ordre conseillé : le tableau d’abord, le comptage ensuite.'),
-        h('li', 'Au clavier : T, R, D, S, A pour les actions ; 1 à 5 pour les réponses chiffrées.'),
+        h('li', 'Au clavier : T tirer, R rester, D doubler, S séparer, A abandonner ; O / N pour l’assurance ; 1 à 5 pour les réponses chiffrées. À la table : Espace distribue, ↑ ↓ changent la mise, C teste le compte.'),
+        h('li', 'À la table, une donne interrompue par un rechargement de la page est perdue.'),
         h('li', 'Sur téléphone : menu du navigateur → « Ajouter à l’écran d’accueil » pour l’installer. Il marche ensuite hors ligne.'))),
     h('section.panel', h('h2', 'Progression'),
       h('label.check', h('input', { type: 'checkbox', checked: state.unlockAll, onchange: (e) => { state.unlockAll = e.target.checked; save(); } }), ' Débloquer tous les niveaux'),

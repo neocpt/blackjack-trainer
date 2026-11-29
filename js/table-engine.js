@@ -18,6 +18,7 @@ export class Table {
   shuffle(shoe) {
     this.shoe = shoe ? [...shoe] : makeShoe(this.rules.decks, this.rng);
     this.running = 0;
+    this.seen = []; // cartes comptées depuis le dernier mélange
     this.holeHidden = false;
     this.shuffled = true;
   }
@@ -27,13 +28,19 @@ export class Table {
 
   draw(visible = true) {
     if (!this.shoe.length) {
-      const keep = this.running;
+      const keep = this.running, seen = this.seen;
       this.shuffle();
       this.running = keep;
+      this.seen = seen;
     }
     const card = this.shoe.pop();
-    if (visible) this.running += hiLo(card.r);
+    if (visible) this.reveal(card);
     return card;
+  }
+
+  reveal(card) {
+    this.running += hiLo(card.r);
+    this.seen.push(card);
   }
 
   deal(bet) {
@@ -144,7 +151,7 @@ export class Table {
 
   finish() {
     if (this.holeHidden) {
-      this.running += hiLo(this.dealer[1].r);
+      this.reveal(this.dealer[1]);
       this.holeHidden = false;
     }
     if (this.dealer.length === 1) this.dealer.push(this.draw());
@@ -175,12 +182,13 @@ export class Table {
       h.label = label;
       paid += pay;
     }
+    const insuranceNet = this.insuranceBet ? (dealerBJ ? this.insuranceBet * 2 : -this.insuranceBet) : 0;
     if (this.insuranceBet) {
       staked += this.insuranceBet;
       if (dealerBJ) paid += this.insuranceBet * 3;
     }
     this.bankroll += paid;
-    this.result = { net: paid - staked, dealerTotal, dealerBJ };
+    this.result = { net: paid - staked, dealerTotal, dealerBJ, insuranceNet };
     this.phase = 'done';
   }
 }

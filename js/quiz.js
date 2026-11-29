@@ -104,6 +104,7 @@ export function runQuiz(root, { next, total = 0, pass = 0.9, fastMs = 3500, time
       lines: [`${good} / ${total} bonnes réponses (${Math.round(ratio * 100)} %)`, `Temps moyen : ${seconds(avg)}`, tip],
       got: levelId ? got : null, retry, nextHref: got ? nextHref : null, backHref,
     }));
+    box.querySelector('.result .primary')?.focus({ preventScroll: true });
   }
 
   const unbind = keys((k) => {

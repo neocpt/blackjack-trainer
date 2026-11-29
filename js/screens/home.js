@@ -20,7 +20,9 @@ const item = (href, icon, title, sub) => h('a.item', { href }, h('span.ico', ico
 export function home(root) {
   const r = rank();
   const newcomer = !state.answers;
-  const resume = STRATEGY_LEVELS.find((l) => !state.stars[l.id]) || COUNT_LEVELS.find((l) => !state.stars[l.id]);
+  // On reprend la voie travaillée en dernier.
+  const tracks = state.lastLevel.startsWith('c') ? [COUNT_LEVELS, STRATEGY_LEVELS] : [STRATEGY_LEVELS, COUNT_LEVELS];
+  const resume = tracks.flat().find((l) => !state.stars[l.id]);
   const resumeHref = resume ? `#/${resume.id[0] === 's' ? 'strategy' : 'counting'}/${resume.id}` : '#/table';
   const days = currentStreak();
   root.append(
@@ -30,11 +32,13 @@ export function home(root) {
       h('div.row.between', h('b', `Rang ${r.level} · ${r.name}`), h('span', `${state.xp} XP`)),
       h('div.bar', h('i', { style: `width:${r.progress * 100}%` })),
       h('small', r.next ? `Prochain rang à ${r.next} XP` : 'Rang maximal !', days ? ` · 🔥 ${days} jour${days > 1 ? 's' : ''} d’affilée` : '')),
+    newcomer ? h('a.btn.wide.discover', { href: '#/rules' }, '📖 Jamais joué ? Les règles en 2 minutes') : null,
     h('a.btn.primary.wide.resume', { href: resumeHref }, newcomer ? '▶ Commencer' : '▶ Continuer', resume ? h('small', resume.title) : null),
     h('nav.menu',
       item('#/strategy', '📋', 'Le tableau', `Stratégie de base · ${track(STRATEGY_LEVELS)}`),
       item('#/counting', '🧮', 'Le comptage', `Méthode Hi-Lo · ${track(COUNT_LEVELS)}`),
       item('#/table', '🃏', 'La table', 'Partie complète avec coach'),
+      item('#/rules', '📖', 'Règles et lexique', 'Comprendre le jeu et les mots'),
       item('#/stats', '📈', 'Mes progrès', 'Précision et points faibles'),
       item('#/settings', '⚙️', 'Réglages et aide', 'Règles, sauvegarde, avis')),
     h('p.foot', `v${VERSION} · Jeu d’entraînement, sans argent réel.`));

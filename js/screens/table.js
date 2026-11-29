@@ -1,8 +1,8 @@
-import { handInfo, trueCount, betUnits, cellFor, cellId, DEVIATIONS, INSURANCE_INDEX, upKey, isPair } from '../engine.js';
+import { hiLo, handInfo, trueCount, betUnits, cellFor, cellId, coachDecision, deviationsApply, reason, INSURANCE_INDEX } from '../engine.js';
 import { Table } from '../table-engine.js';
 import { state, save, addAnswer, recordCell } from '../store.js';
 import { h, header, cardEl, ACTIONS, signed, fr, keys, stepper } from '../ui.js';
-import { chartTable, rulesText } from '../chart.js';
+import { chartTable, legend, rulesText, SECTION_TITLES } from '../chart.js';
 
 const UNIT = 10;
 const MAX_BET = 500;
@@ -10,17 +10,6 @@ const LEGAL_KEY = { H: 'hit', S: 'stand', D: 'double', P: 'split', R: 'surrender
 // La table reste en mémoire quand on change d'écran : le sabot et le compte continuent.
 let table = null;
 let tableRules = '';
-
-/** Déviation qui concerne la main en cours, s'il y en a une. */
-function deviationFor(cards, up, canSplit) {
-  const { total, soft } = handInfo(cards);
-  return DEVIATIONS.find((d) => {
-    if (upKey(d.up) !== upKey(up)) return false;
-    const ref = d.cards.map((r) => ({ r }));
-    if (isPair(ref)) return canSplit && isPair(cards) && upKey(cards[0].r) === upKey(d.cards[0]);
-    return !soft && !(canSplit && isPair(cards)) && total === handInfo(ref).total;
-  });
-}
 
 export function tableScreen(root) {
   const prefs = state.table;
@@ -31,42 +20,40 @@ export function tableScreen(root) {
   }
   let bet = table.bet || UNIT;
   let note = null;      // retour du coach sur la dernière décision
-  let panel = null;     // 'chart' | 'count'
-  const body = h('div');
+  let sheet = null;     // panneau ouvert : { el, input?, validate? }
+  const body = h('div.table-body');
+  const overlay = h('div');
 
-  const persist = () => {
-    // Une donne interrompue par un rechargement est remboursée.
-    const pending = table.phase === 'play' || table.phase === 'insurance'
-      ? table.hands.reduce((n, x) => n + x.bet, 0) + table.insuranceBet : 0;
-    prefs.bankroll = table.bankroll + pending;
-    save();
-  };
+  // Les mises engagées sont déjà retirées : recharger la page en pleine donne les fait perdre.
+  const persist = () => { prefs.bankroll = table.bankroll; save(); };
+  const currentCount = () => trueCount(table.running, table.decksLeft);
 
   function judge(action) {
-    const advised = table.advice();
     const legal = table.legal();
-    const cards = table.hand.cards;
+    const { cards } = table.hand;
     const up = table.dealer[0].r;
-    const cell = cellFor(cards, up, legal.split);
-    const tc = trueCount(table.running, table.decksLeft);
-    // Avec le compte affiché, la déviation devient la bonne réponse.
-    let expected = advised, why = 'Le tableau';
-    const dev = prefs.showCount ? deviationFor(cards, up, legal.split) : null;
-    if (dev) {
-      const best = tc >= dev.index ? dev.at : dev.below;
-      if (best !== advised && legal[LEGAL_KEY[best]]) {
-        expected = best;
-        why = `À un compte vrai de ${signed(tc)}, la déviation (indice ${signed(dev.index)})`;
+    const tc = currentCount();
+    const { expected, basic, deviation } = coachDecision(cards, up, table.rules, legal, tc, prefs.counter);
+    const ok = action === expected;
+    const verb = (a) => ACTIONS[a].label.toLowerCase();
+    // Une décision prise avec le tableau sous les yeux n'est pas comptée.
+    if (!table.aided) {
+      prefs.decisions++;
+      if (ok) prefs.good++;
+      addAnswer(ok);
+      if (cards.length === 2 && expected === basic) {
+        const cell = cellFor(cards, up, legal.split);
+        recordCell(cellId(cell.cat, cell.key, cell.up), ok);
       }
     }
-    const ok = action === expected;
-    prefs.decisions++;
-    if (ok) prefs.good++;
-    addAnswer(ok);
-    if (cards.length === 2 && expected === advised) recordCell(cellId(cell.cat, cell.key, cell.up), ok);
-    note = prefs.coach ? { ok, text: ok
-      ? `✓ ${ACTIONS[action].label} : bonne décision.${expected !== advised ? ' 💡 Déviation bien jouée.' : ''}`
-      : `✗ ${why} dit « ${ACTIONS[expected].label.toLowerCase()} », tu as choisi « ${ACTIONS[action].label.toLowerCase()} ».` } : null;
+    const why = deviation
+      ? `Déviation : à un compte vrai de ${signed(tc)} (indice ${signed(deviation.index)}), on joue « ${verb(expected)} » au lieu de « ${verb(basic)} ».`
+      : reason(cards, up, expected);
+    note = prefs.coach ? { ok, text: [
+      ok ? `✓ ${ACTIONS[action].label} : bonne décision.` : `✗ Il fallait ${verb(expected)}, tu as choisi « ${verb(action)} ».`,
+      !ok || deviation ? why : '',
+      table.aided ? '(Tableau consulté : non compté.)' : '',
+    ].filter(Boolean).join(' ') } : null;
   }
 
   const play = (a) => {
@@ -75,119 +62,201 @@ export function tableScreen(root) {
     table.act(a);
     after();
   };
+
+  const canInsure = () => table.bankroll >= table.bet / 2;
   const insure = (take) => {
-    if (table.phase !== 'insurance') return;
-    const tc = trueCount(table.running, table.decksLeft);
-    const should = prefs.showCount && tc >= INSURANCE_INDEX;
-    if (take && table.bankroll < table.bet / 2) return;
-    const ok = take === should;
-    note = prefs.coach ? { ok, text: ok ? (take ? '✓ Assurance justifiée par le compte.' : '✓ Bien de refuser l’assurance.')
-      : take ? '✗ L’assurance est perdante à long terme (sauf à un compte vrai de +3 ou plus).' : `✗ Compte vrai ${signed(tc)} : ici un compteur prend l’assurance.` } : null;
-    addAnswer(ok);
+    if (table.phase !== 'insurance' || (take && !canInsure())) return;
+    note = null;
+    // Sans assez de jetons il n'y a pas de choix : rien à juger.
+    if (canInsure()) {
+      const tc = currentCount();
+      const should = prefs.counter && tc >= INSURANCE_INDEX;
+      const ok = take === should;
+      if (!table.aided) addAnswer(ok);
+      let text;
+      if (ok) text = take ? `✓ Assurance justifiée : compte vrai ${signed(tc)}.` : '✓ Bien de refuser l’assurance.';
+      else if (take) text = prefs.counter ? `✗ Compte vrai ${signed(tc)} : sous +${INSURANCE_INDEX}, l’assurance est perdante.` : '✗ Sans compter les cartes, l’assurance est perdante à long terme.';
+      else text = `✗ Compte vrai ${signed(tc)} : à partir de +${INSURANCE_INDEX}, un compteur prend l’assurance.`;
+      if (prefs.coach) note = { ok, text };
+    }
     table.insurance(take);
     after();
   };
+
   const deal = () => {
     if (table.phase !== 'bet' && table.phase !== 'done') return;
     bet = Math.min(bet, Math.floor(table.bankroll / UNIT) * UNIT);
     if (bet < UNIT) return;
     note = null;
-    panel = null;
+    table.aided = false;
     table.deal(bet);
     after();
   };
-  const after = () => {
+
+  function after() {
     if (table.phase === 'done') prefs.hands++;
     persist();
     render();
-  };
-
-  function countPanel() {
-    const input = stepper(0);
-    const out = h('div.feedback');
-    const check = h('button.btn.primary.wide', { onclick: () => {
-      const ok = input.value === table.running;
-      check.disabled = true;
-      prefs.countAsked++;
-      if (ok) prefs.countGood++;
-      addAnswer(ok);
-      const tc = trueCount(table.running, table.decksLeft);
-      out.className = `feedback ${ok ? 'good' : 'bad'}`;
-      out.textContent = `${ok ? '✓ Exact.' : `✗ Compte courant réel : ${signed(table.running)}.`} Environ ${fr(table.decksLeft)} paquets restants → compte vrai ${signed(tc)} → mise conseillée : ${betUnits(tc) * UNIT} jetons.`;
-    } }, 'Vérifier');
-    return h('div.panel', h('b', 'Ton compte courant ?'), h('small', ' (cartes visibles uniquement)'), input.el, check, out);
   }
 
-  const toggle = (label, key) => h('label', h('input', { type: 'checkbox', checked: prefs[key], onchange: (e) => {
+  // ---- Panneaux superposés ----
+  function close() {
+    sheet = null;
+    overlay.replaceChildren();
+  }
+  function open(title, content, extra = {}) {
+    const el = h('div.sheet', { role: 'dialog', 'aria-label': title },
+      h('div.sheet-box',
+        h('div.row.between', h('b', title), h('button.btn.close', { onclick: close, 'aria-label': 'Fermer' }, '✕')),
+        content));
+    el.addEventListener('click', (e) => { if (e.target === el) close(); });
+    overlay.replaceChildren(el);
+    sheet = { el, ...extra };
+  }
+
+  function openChart() {
+    if (table.phase === 'play' || table.phase === 'insurance') table.aided = true;
+    open('Le tableau', h('div', legend(table.rules),
+      Object.keys(SECTION_TITLES).map((c) => h('div', h('h3', SECTION_TITLES[c]), chartTable(c, table.rules)))));
+  }
+
+  function replay() {
+    let total = table.running - table.seen.reduce((n, c) => n + hiLo(c.r), 0);
+    return h('details', h('summary', 'Revoir les cartes comptées et le cumul'),
+      h('div.replay', table.seen.map((c) => { total += hiLo(c.r); return h('div', cardEl(c, { small: true }), h('small', signed(total))); })));
+  }
+
+  function openCount() {
+    const input = stepper(0);
+    const out = h('div.feedback', { 'aria-live': 'polite' });
+    const extra = h('div');
+    const key = `${table.shoe.length}:${table.seen.length}`;
+    const training = prefs.showCount || table.testedAt === key;
+    let done = false;
+    const validate = () => {
+      if (done) return;
+      done = true;
+      check.disabled = true;
+      const ok = input.value === table.running;
+      if (!training) {
+        prefs.countAsked++;
+        if (ok) prefs.countGood++;
+        addAnswer(ok);
+      }
+      table.testedAt = key;
+      const tc = currentCount();
+      out.className = `feedback ${ok ? 'good' : 'bad'}`;
+      out.textContent = `${ok ? '✓ Exact.' : `✗ Compte courant réel : ${signed(table.running)}.`} Environ ${fr(table.decksLeft)} paquets restants, donc compte vrai ${signed(tc)}. Mise conseillée : ${betUnits(tc) * UNIT} jetons.`;
+      extra.replaceChildren(replay());
+    };
+    const check = h('button.btn.primary.wide', { onclick: validate }, 'Vérifier');
+    open('Ton compte courant ?', h('div',
+      h('small', training ? 'Entraînement non compté (compte affiché ou déjà vérifié à cet instant).' : 'Cartes visibles uniquement, depuis le dernier mélange.'),
+      input.el, check, out, extra), { input, validate });
+  }
+
+  // ---- Affichage ----
+  const toggle = (label, key, title) => h('label', { title }, h('input', { type: 'checkbox', checked: prefs[key], onchange: (e) => {
     prefs[key] = e.target.checked;
-    if (key === 'coach') note = null;
+    note = null;
+    e.target.blur();
     save();
     render();
   } }), ` ${label}`);
-  const panelButton = (label, name) => h('button.link', { onclick: () => { panel = panel === name ? null : name; render(); } }, label);
 
   function controls() {
     const legal = table.legal();
     const surrender = table.rules.surrender && table.rules.hole === 'US';
     if (table.phase === 'insurance') {
-      return h('div', h('p.center', 'Le croupier montre un As. Prendre l’assurance ?'),
+      return [h('p.center', `As du croupier. Assurance (${table.bet / 2} jetons, paie 2 contre 1 s’il a un blackjack) ?`),
         h('div.choices', { style: '--cols:2' },
-          h('button.btn.choice', { onclick: () => insure(true), disabled: table.bankroll < table.bet / 2 }, 'Oui', h('kbd', 'O')),
-          h('button.btn.choice', { onclick: () => insure(false) }, 'Non', h('kbd', 'N'))));
+          h('button.btn.choice', { onclick: () => insure(true), disabled: !canInsure() }, 'Oui', h('kbd', 'O')),
+          h('button.btn.choice', { onclick: () => insure(false) }, 'Non', h('kbd', 'N')))];
     }
     if (table.phase === 'play') {
       const list = ['H', 'S', 'D', 'P', ...(surrender ? ['R'] : [])];
-      return h('div.choices', { style: `--cols:${list.length === 5 ? 3 : 2}` }, list.map((a) =>
-        h('button.btn.choice', { disabled: !legal[LEGAL_KEY[a]], onclick: () => play(a) }, ACTIONS[a].label, h('kbd', ACTIONS[a].key.toUpperCase()))));
+      return [h('div.choices', { style: `--cols:${list.length === 5 ? 3 : 2}` }, list.map((a) =>
+        h('button.btn.choice', { disabled: !legal[LEGAL_KEY[a]], onclick: () => play(a) }, ACTIONS[a].label, h('kbd', ACTIONS[a].key.toUpperCase()))))];
     }
     if (table.bankroll < UNIT) {
-      return h('div.center', h('p', 'Plus de jetons !'),
-        h('button.btn.primary', { onclick: () => { table = new Table({ ...state.rules }); prefs.bankroll = table.bankroll; save(); note = null; render(); } }, 'Recommencer avec 1000'));
+      return [h('p.center', 'Plus de jetons !'),
+        h('button.btn.primary.wide', { onclick: () => { table = new Table({ ...state.rules }); persist(); note = null; render(); } }, 'Recommencer avec 1000')];
     }
     const max = Math.min(MAX_BET, Math.floor(table.bankroll / UNIT) * UNIT);
     bet = Math.max(UNIT, Math.min(bet, max));
     const amount = stepper(bet, { step: UNIT, min: UNIT, max, format: String, onChange: (v) => { bet = v; } });
-    const net = table.result?.net;
-    return h('div',
-      table.phase === 'done' ? h(`p.center.net.${net > 0 ? 'win' : net < 0 ? 'lose' : 'push'}`, net > 0 ? `Tu gagnes ${net}` : net < 0 ? `Tu perds ${-net}` : 'Donne nulle') : null,
-      h('div.betline', h('span', 'Mise'), amount.el),
-      h('button.btn.primary.wide', { onclick: deal }, 'Distribuer', h('kbd', 'Espace')));
+    controls.amount = amount;
+    return [h('div.betline', h('span', 'Mise'), amount.el),
+      h('button.btn.primary.wide', { onclick: deal }, 'Distribuer', h('kbd', 'Espace'))];
+  }
+
+  function banner() {
+    const between = table.phase === 'bet' || table.phase === 'done';
+    if (between && table.needsShuffle) return '✂️ Carte de coupe atteinte : mélange à la prochaine donne. Dernier moment pour tester ton compte.';
+    if (table.shuffled) return '🔀 Sabot neuf : le compte repart de 0.';
+    return '';
+  }
+
+  function result() {
+    if (table.phase !== 'done') return null;
+    const { net, insuranceNet } = table.result;
+    const text = net > 0 ? `Tu gagnes ${net}` : net < 0 ? `Tu perds ${-net}` : 'Donne nulle';
+    const detail = insuranceNet ? ` (dont assurance ${signed(insuranceNet)})` : '';
+    return h(`div.net.${net > 0 ? 'win' : net < 0 ? 'lose' : 'push'}`, text + detail);
   }
 
   function render() {
+    controls.amount = null;
     const live = table.phase === 'play' || table.phase === 'insurance';
-    const tc = trueCount(table.running, table.decksLeft);
     const dealerCards = table.dealer.map((c, i) => cardEl(c, { hidden: i === 1 && table.holeHidden }));
-    // Avec la règle américaine, la carte cachée est affichée dos visible.
     const visible = table.holeHidden ? table.dealer.slice(0, 1) : table.dealer;
-    const felt = h('div.felt.game',
-      h('div.shoe-info', `Sabot : ${table.shoe.length} cartes`, table.shuffled && table.phase === 'bet' ? ' · neuf, le compte repart de 0' : ''),
-      prefs.showCount ? h('div.count-badge', `Courant ${signed(table.running)} · Vrai ${signed(tc)} · ${fr(table.decksLeft)} paquets`) : null,
+    const crowded = table.hands.length > 2 || table.hands.some((x) => x.cards.length > 4);
+    const felt = h(`div.felt.game${crowded ? '.crowded' : ''}`,
+      h('div.shoe-info', `Sabot : ${table.shoe.length} cartes`),
+      // Toujours présent pour que l'écran ne bouge pas quand on affiche le compte.
+      h(`div.count-badge${prefs.showCount ? '' : '.invisible'}`, prefs.showCount ? `Courant ${signed(table.running)} · Vrai ${signed(currentCount())} · ${fr(table.decksLeft)} paquets` : '·'),
+      banner() ? h('div.banner', banner()) : null,
       h('div.seat', h('small', visible.length ? `Croupier · ${handInfo(visible).total}` : 'Croupier'), h('div.cards', dealerCards)),
       h('div.hands', table.hands.map((hand, i) => h(`div.seat${live && i === table.active && table.hands.length > 1 ? '.active' : ''}`,
-        h('div.cards', hand.cards.map((c) => cardEl(c, { small: table.hands.length > 2 }))),
+        h('div.cards', hand.cards.map((c) => cardEl(c))),
         h('small', `${hand.cards.length ? handInfo(hand.cards).total : ''} · mise ${hand.bet}`),
-        table.phase === 'done' ? h(`span.tag.${hand.pay > hand.bet ? 'win' : hand.pay === hand.bet ? 'push' : 'lose'}`, hand.label) : null))));
+        table.phase === 'done' ? h(`span.tag.${hand.pay > hand.bet ? 'win' : hand.pay === hand.bet ? 'push' : 'lose'}`, hand.label) : null))),
+      result());
 
     body.replaceChildren(
       h('div.quiz-status', h('span', `💰 ${table.bankroll} jetons`), h('span', prefs.decisions ? `Précision : ${Math.round((prefs.good / prefs.decisions) * 100)} % (${prefs.decisions})` : '')),
-      h('div.tools', toggle('Coach', 'coach'), toggle('Voir le compte', 'showCount'), panelButton('🧮 Tester mon compte', 'count'), panelButton('📋 Tableau', 'chart')),
+      h('div.tools',
+        toggle('Coach', 'coach', 'Corrige chaque décision'),
+        toggle('Voir le compte', 'showCount', 'Affiche le compte'),
+        toggle('Mode compteur', 'counter', 'Juge aussi les déviations et l’assurance selon le compte'),
+        h('button.link', { onclick: openCount }, '🧮 Tester mon compte'),
+        h('button.link', { onclick: openChart }, '📋 Tableau')),
+      prefs.counter && !deviationsApply(table.rules)
+        ? h('p.warn', 'Déviations désactivées : les indices du jeu sont prévus pour S17 avec carte cachée. L’assurance reste jugée sur le compte.') : '',
       felt,
       h(`div.coach${note ? (note.ok ? '.good' : '.bad') : ''}`, { 'aria-live': 'polite' }, note ? note.text : ''),
-      controls(),
-      ...(panel === 'count' ? [countPanel()] : []),
-      ...(panel === 'chart' ? [h('section.panel', ['hard', 'soft', 'pair'].map((c) => chartTable(c, table.rules)))] : []));
+      h('div.actions', controls()));
   }
 
   const unbind = keys((k) => {
+    if (sheet) {
+      if (k === 'Escape') return close;
+      if (!sheet.input) return null;
+      if (k === 'ArrowUp' || k === '+') return () => sheet.input.add(1);
+      if (k === 'ArrowDown' || k === '-') return () => sheet.input.add(-1);
+      return k === 'Enter' ? sheet.validate : null;
+    }
+    if (k === 'c') return openCount;
     if (table.phase === 'play') {
       const a = Object.keys(ACTIONS).find((x) => ACTIONS[x].key === k);
       return a ? () => play(a) : null;
     }
     if (table.phase === 'insurance') return k === 'o' ? () => insure(true) : k === 'n' ? () => insure(false) : null;
-    return (k === ' ' || k === 'Enter') && panel !== 'count' ? deal : null;
+    if (k === 'ArrowUp') return () => controls.amount?.add(1);
+    if (k === 'ArrowDown') return () => controls.amount?.add(-1);
+    return k === ' ' || k === 'Enter' ? deal : null;
   });
   render();
-  root.append(header('Table de jeu'), body, h('p.rules', `${rulesText(state.rules)} · mélange aux 3/4 du sabot · jetons fictifs.`));
+  root.append(header('Table de jeu'), body, h('p.rules', `${rulesText(state.rules)} · mélange aux 3/4 du sabot · jetons fictifs.`), overlay);
   return unbind;
 }

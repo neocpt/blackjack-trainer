@@ -18,7 +18,8 @@ export function h(sel, attrs, ...kids) {
   return el;
 }
 
-export const rankText = (r) => ({ J: 'V', Q: 'D', K: 'R', T: '10' }[r] || r);
+// Index internationaux (J, Q, K) : « R » et « D » désignent déjà Rester et Doubler dans le tableau.
+export const rankText = (r) => (r === 'T' ? '10' : r);
 export const upText = (u) => (u === 'A' ? 'As' : rankText(u));
 export const signed = (n) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '0');
 export const fr = (n) => String(n).replace('.', ',');
@@ -46,9 +47,9 @@ export const CODES = {
   D: { text: 'D', cls: 'cD', label: 'Doubler, sinon tirer' },
   Ds: { text: 'Dr', cls: 'cDs', label: 'Doubler, sinon rester' },
   P: { text: 'S', cls: 'cP', label: 'Séparer' },
-  Rh: { text: 'At', cls: 'cR', label: 'Abandonner, sinon tirer' },
-  Rs: { text: 'Ar', cls: 'cR', label: 'Abandonner, sinon rester' },
-  Rp: { text: 'As', cls: 'cR', label: 'Abandonner, sinon séparer' },
+  Rh: { text: 'A/T', cls: 'cR', label: 'Abandonner, sinon tirer' },
+  Rs: { text: 'A/R', cls: 'cR', label: 'Abandonner, sinon rester' },
+  Rp: { text: 'A/S', cls: 'cR', label: 'Abandonner, sinon séparer' },
 };
 
 export const stars = (n) => h('span.stars', { role: 'img', 'aria-label': `${n} étoiles sur 3` }, '★'.repeat(n), h('span.off', '★'.repeat(3 - n)));
@@ -61,9 +62,12 @@ export function header(title, back = '#/') {
 export function keys(map) {
   const onKey = (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || /TEXTAREA|SELECT/.test(e.target.tagName)) return;
-    // Entrée et Espace sur un élément actif gardent leur comportement natif.
-    if ((e.key === 'Enter' || e.key === ' ') && /BUTTON|^A$|INPUT|SUMMARY/.test(e.target.tagName)) return;
-    const fn = map(e.key.length === 1 ? e.key.toLowerCase() : e.key);
+    // Entrée et Espace gardent leur effet natif, sauf sur les boutons − et + (sinon ils répètent le dernier +).
+    if ((e.key === 'Enter' || e.key === ' ') && /BUTTON|^A$|INPUT|SUMMARY/.test(e.target.tagName)
+      && !e.target.classList.contains('step')) return;
+    // Rangée de chiffres : on lit la touche physique pour que 1 à 5 marchent sans Maj en AZERTY.
+    const digit = /^(?:Digit|Numpad)([1-5])$/.exec(e.code);
+    const fn = map(digit ? digit[1] : e.key.length === 1 ? e.key.toLowerCase() : e.key);
     if (fn) { e.preventDefault(); fn(); }
   };
   document.addEventListener('keydown', onKey);
@@ -76,7 +80,7 @@ export function stepper(initial = 0, { step = 1, min = -60, max = 60, format = s
   const out = h('output', format(v));
   const set = (n) => { v = Math.min(max, Math.max(min, n)); out.textContent = format(v); onChange?.(v); };
   const el = h('div.stepper',
-    h('button.btn', { onclick: () => set(v - step), 'aria-label': 'moins' }, '−'), out,
-    h('button.btn', { onclick: () => set(v + step), 'aria-label': 'plus' }, '+'));
+    h('button.btn.step', { onclick: () => set(v - step), 'aria-label': 'moins' }, '−'), out,
+    h('button.btn.step', { onclick: () => set(v + step), 'aria-label': 'plus' }, '+'));
   return { el, get value() { return v; }, add: (n) => set(v + n * step) };
 }

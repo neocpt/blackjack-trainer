@@ -4,7 +4,7 @@ const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const ALL_PAIRS = ['2', '3', '4', '5', '6', '7', '8', '9', 'T', 'A'];
 
 export const STRATEGY_LEVELS = [
-  { id: 's1', title: 'Les évidences', desc: 'Petites mains et grosses mains',
+  { id: 's1', title: 'Les évidences', desc: 'Petites mains et grosses mains', questions: 10,
     cells: [['hard', [8, 17, 18]]],
     tip: ['Avec 8 ou moins, impossible de sauter : <b>tire</b>.', 'Avec 17 ou plus (main dure) : <b>reste</b>.'] },
   { id: 's2', title: 'La zone dangereuse', desc: 'Mains dures de 12 à 16',
@@ -12,7 +12,7 @@ export const STRATEGY_LEVELS = [
     tip: ['Croupier <b>2 à 6</b> : il est faible, il risque de sauter, tu <b>restes</b>.', 'Croupier <b>7 à As</b> : il est fort, tu <b>tires</b>.', 'Exception : avec <b>12</b>, tu tires aussi contre 2 et 3.'] },
   { id: 's3', title: 'Doubler', desc: '9, 10 et 11',
     cells: [['hard', [9, 10, 11]]],
-    tip: ['<b>11</b> : ton meilleur total pour doubler.', '<b>10</b> : double contre 2 à 9.', '<b>9</b> : double seulement contre 3 à 6.'] },
+    tip: ['<b>11</b> : ton meilleur total pour doubler (regarde le tableau pour le cas contre l’As).', '<b>10</b> : double contre 2 à 9.', '<b>9</b> : double seulement contre 3 à 6.'] },
   { id: 's4', title: 'Bilan mains dures', desc: 'Tous les totaux sans As',
     cells: [['hard', range(8, 18)]],
     tip: ['Mélange des trois premiers niveaux.'] },
@@ -38,7 +38,7 @@ export const STRATEGY_LEVELS = [
 
 export const COUNT_LEVELS = [
   { id: 'c1', type: 'value', title: 'La valeur des cartes', desc: '+1, 0 ou −1', questions: 20,
-    tip: ['Système <b>Hi-Lo</b>, le plus répandu.', '<b>2, 3, 4, 5, 6</b> → <b>+1</b>', '<b>7, 8, 9</b> → <b>0</b>', '<b>10, V, D, R, As</b> → <b>−1</b>'] },
+    tip: ['<b>Pourquoi compter ?</b> Quand il reste beaucoup de 10 et d’As, les cartes à venir favorisent le joueur : le compte te dit quand miser plus.', 'Système <b>Hi-Lo</b>, le plus répandu.', '<b>2, 3, 4, 5, 6</b> → <b>+1</b>', '<b>7, 8, 9</b> → <b>0</b>', '<b>10, J, Q, K, As</b> → <b>−1</b>'] },
   { id: 'c2', type: 'pair', title: 'Par deux', desc: 'Additionner deux cartes d’un coup', questions: 20,
     tip: ['Les joueurs rapides lisent les cartes par paires.', 'Une carte +1 et une carte −1 <b>s’annulent</b> : le total est 0, passe à la suite.'] },
   { id: 'c3', type: 'stream', title: 'Premier compte', desc: '10 cartes, une à une', cards: 10, ms: 1600, group: 1,
@@ -56,7 +56,7 @@ export const COUNT_LEVELS = [
   { id: 'c9', type: 'bet', title: 'Bien miser', desc: 'Adapter la mise au compte', questions: 15,
     tip: ['Un compte vrai élevé = beaucoup de 10 et d’As restants : l’avantage passe de ton côté.', 'Échelle d’exemple : ≤+1 → <b>1</b> · +2 → <b>2</b> · +3 → <b>4</b> · +4 → <b>6</b> · ≥+5 → <b>8</b> unités.'] },
   { id: 'c10', type: 'deviation', title: 'Les déviations', desc: 'Quand le compte change la décision', questions: 20,
-    tip: ['Certaines décisions changent quand le compte vrai atteint un seuil (« indice »).', 'À connaître d’abord : <b>assurance</b> à partir de +3, <b>16 contre 10</b> rester à partir de 0, <b>15 contre 10</b> rester à partir de +4.', 'Indices pour des règles S17 avec carte cachée.'] },
+    tip: ['Certaines décisions changent quand le compte vrai atteint un seuil (« indice »).', 'À connaître d’abord : <b>assurance</b> à partir de +3, <b>16 contre 10</b> rester à partir de 0, <b>15 contre 10</b> rester à partir de +4.', 'Ces indices valent pour un croupier qui <b>reste sur 17 souple (S17)</b> et <b>avec carte cachée</b>. Avec d’autres règles, certains changent.', 'Quand le tableau dit d’abandonner (si c’est autorisé), l’abandon reste prioritaire.'] },
 ];
 
 export const ALL_LEVELS = [...STRATEGY_LEVELS, ...COUNT_LEVELS];

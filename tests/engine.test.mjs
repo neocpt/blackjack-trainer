@@ -142,3 +142,17 @@ test('simulation aléatoire : aucune donne bloquée, banque cohérente', () => {
     }
   }
 });
+
+test('mélange annoncé, historique des cartes cohérent avec le compte', () => {
+  const t = new Table(R, { bankroll: 1e6 });
+  let shuffles = 0;
+  for (let i = 0; i < 600; i++) {
+    t.deal(10);
+    if (i && t.shuffled) shuffles++;
+    if (t.phase === 'insurance') t.insurance(false);
+    while (t.phase === 'play') t.act(t.advice());
+    assert.equal(E.countOf(t.seen), t.running);
+    assert.equal(t.seen.length + t.shoe.length, R.decks * 52);
+  }
+  assert.ok(shuffles > 3);
+});

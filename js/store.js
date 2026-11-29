@@ -11,9 +11,11 @@ const fresh = () => ({
   rules: { ...DEFAULT_RULES },
   unlockAll: false,
   streak: { last: '', days: 0 },
-  table: { bankroll: 1000, hands: 0, decisions: 0, good: 0, countAsked: 0, countGood: 0, showCount: false, coach: true },
+  table: { bankroll: 1000, hands: 0, decisions: 0, good: 0, countAsked: 0, countGood: 0, showCount: false, coach: true, counter: false },
   answers: 0,
   correct: 0,
+  rewards: {},        // récompense -> jour du dernier gain
+  lastLevel: '',
 });
 
 function merge(base, saved) {
@@ -55,6 +57,20 @@ export function addAnswer(ok) {
 }
 
 export const currentStreak = () => ([dayString(), yesterday()].includes(state.streak.last) ? state.streak.days : 0);
+
+/** Accorde un bonus d'XP au plus une fois par jour et par clé. */
+export function rewardOnce(key, xp) {
+  if (state.rewards[key] === dayString()) return false;
+  state.rewards[key] = dayString();
+  state.xp += xp;
+  save();
+  return true;
+}
+
+export function visit(id) {
+  state.lastLevel = id;
+  save();
+}
 
 export function recordCell(id, ok) {
   const c = (state.cells[id] ||= { n: 0, w: 0 });

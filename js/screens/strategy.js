@@ -1,6 +1,6 @@
-import { ROWS, UPS, SUITS, strategyCode, resolve, cellId, handInfo, rowLabel } from '../engine.js';
+import { ROWS, UPS, SUITS, DEFAULT_RULES, strategyCode, resolve, reason, cellId, handInfo, rowLabel } from '../engine.js';
 import { STRATEGY_LEVELS, levelById } from '../levels.js';
-import { state, recordCell, isUnlocked, addAnswer, save } from '../store.js';
+import { state, recordCell, isUnlocked, addAnswer, rewardOnce, visit } from '../store.js';
 import { h, header, cardEl, cardsEl, ACTIONS, CODES, upText, keys } from '../ui.js';
 import { chartTable, legend, rulesText, SECTION_TITLES } from '../chart.js';
 import { runQuiz } from '../quiz.js';
@@ -43,12 +43,11 @@ function picker(cells) {
   };
 }
 
-export function explainCell(cat, row, up, rules) {
+export function explainCell(cat, row, up, rules, cards, action) {
   const code = strategyCode(cat, row, up, rules);
-  const d = up === 'A' ? 11 : up === 'T' ? 10 : Number(up);
-  const dealer = d <= 6 ? 'Le croupier est faible : il saute souvent.' : d >= 9 ? 'Le croupier est fort.' : 'Le croupier est moyen.';
   return h('div',
-    h('p', `${rowLabel(cat, row)} contre ${upText(up)} : `, h('b', CODES[code].label.toLowerCase()), `. ${dealer}`),
+    h('p', `${rowLabel(cat, row)} contre ${upText(up)} : `, h('b', CODES[code].label.toLowerCase()), '.'),
+    h('p', reason(cards, up, action)),
     h('div.mini', chartTable(cat, rules, { rows: [row], highlight: { key: row, up } })));
 }
 
@@ -59,14 +58,15 @@ function strategyQuestion(c) {
   const can = { double: true, split: c.cat === 'pair', surrender };
   const { total, soft } = handInfo(cards);
   const list = ['H', 'S', 'D', 'P', ...(surrender ? ['R'] : [])];
+  const answer = resolve(strategyCode(c.cat, c.row, c.up, rules), can);
   return {
     view: h('div.felt',
       h('div.seat', h('small', 'Croupier'), h('div.cards', cardEl(cardOf(c.up)), cardEl(null, { hidden: true }))),
       h('div.seat', cardsEl(cards), h('small', c.cat === 'pair' ? `Toi · paire` : `Toi · ${total}${soft ? ' souple' : ''}`))),
     choices: list.map((a) => ({ label: ACTIONS[a].label, value: a, key: ACTIONS[a].key, disabled: a === 'P' && !can.split })),
     cols: list.length === 5 ? 3 : 2,
-    answer: resolve(strategyCode(c.cat, c.row, c.up, rules), can),
-    explain: () => explainCell(c.cat, c.row, c.up, rules),
+    answer,
+    explain: () => explainCell(c.cat, c.row, c.up, rules, cards, answer),
     onAnswer: (ok) => recordCell(c.id, ok),
   };
 }
@@ -102,13 +102,19 @@ export function strategyLevel(root, id) {
     stop = runQuiz(body, { next: () => strategyQuestion(draw()), total, pass, timeLimit: level.timeLimit,
       levelId: id, retry: start, nextHref, backHref: '#/strategy' });
   };
+  const rules = state.rules;
+  const changed = rules.dealer !== DEFAULT_RULES.dealer || rules.das !== DEFAULT_RULES.das
+    || rules.hole !== DEFAULT_RULES.hole || (rules.surrender && rules.hole === 'US');
   body.append(h('div.panel.lesson',
     h('h2', level.desc), h('ul', level.tip.map((t) => h('li', { html: t }))),
+    changed ? h('p.warn', '⚠️ Tes règles changent certaines cases par rapport à ces astuces (abandon et exceptions compris) : c’est le tableau ci-dessous qui fait foi.') : null,
     h('p.goal', `Objectif : ${Math.ceil(pass * total - 1e-9)} bonnes réponses sur ${total}.`),
-    h('button.btn.primary.wide', { onclick: start }, 'Commencer'),
+    h('button.btn.primary.wide.go', { onclick: start }, 'Commencer'),
     level.cells.map(([cat, rows]) => h('div', h('h3', SECTION_TITLES[cat]), chartTable(cat, state.rules, { rows }))),
     legend(state.rules)));
   root.append(header(`Niveau ${i + 1} · ${level.title}`, '#/strategy'), body);
+  visit(id);
+  body.querySelector('.go').focus({ preventScroll: true });
   return () => stop?.();
 }
 
@@ -138,7 +144,7 @@ export function chartScreen(root) {
   root.append(header('Le tableau', '#/strategy'),
     h('p.rules', `${rulesText(state.rules)}. `, h('a', { href: '#/settings' }, 'Modifier')),
     legend(state.rules),
-    Object.keys(SECTION_TITLES).map((cat) => h('section.panel', h('h2', SECTION_TITLES[cat]), chartTable(cat, state.rules))),
+    ...Object.keys(SECTION_TITLES).map((cat) => h('section.panel', h('h2', SECTION_TITLES[cat]), chartTable(cat, state.rules))),
     h('p.rules', 'Colonnes : carte visible du croupier. Lignes : ta main. Ne prends jamais l’assurance (sauf si tu comptes les cartes).'));
 }
 
@@ -146,12 +152,16 @@ export function fillScreen(root) {
   const rules = state.rules;
   const surrender = rules.surrender && rules.hole === 'US';
   const body = h('div');
-  let cat = 'hard', brush = 'H', filled = {}, painting = false;
+  let cat = 'hard', brush = 'H', painting = false;
+  const grids = { hard: {}, soft: {}, pair: {} }; // la saisie survit au changement d'onglet
+  const peeked = new Set(); // grilles dont une correction a déjà été vue
+  let filled = grids.hard;
   const palette = () => ['H', 'S', 'D', 'Ds', ...(cat === 'pair' ? ['P'] : []),
     ...(surrender ? ['Rh', ...(rules.dealer === 'H17' ? ['Rs', ...(cat === 'pair' ? ['Rp'] : [])] : [])] : [])];
 
   function render() {
     const tds = new Map();
+    const checked = new Set(); // cases déjà vérifiées pendant cet essai
     let done = false;
     const paint = (td, id) => {
       if (done) return;
@@ -173,25 +183,36 @@ export function fillScreen(root) {
     table.classList.add('fill');
     const out = h('div.feedback', { 'aria-live': 'polite' });
     const checkBtn = h('button.btn.primary.wide', { onclick: () => {
-      const missing = tds.size - Object.keys(filled).length;
-      if (missing) { out.className = 'feedback bad'; out.textContent = `Il reste ${missing} case${missing > 1 ? 's' : ''} à remplir.`; return; }
-      done = true;
-      let wrong = 0;
+      const count = Object.keys(filled).length;
+      const missing = tds.size - count;
+      if (!count) { out.className = 'feedback bad'; out.textContent = 'Remplis au moins une case (une ligne suffit pour vérifier).'; return; }
+      let wrong = 0, fresh = 0;
       for (const [id, { td, row, up }] of tds) {
+        if (!filled[id]) continue;
         const want = strategyCode(cat, row, up, rules);
         const ok = filled[id] === want;
-        recordCell(cellId(cat, row, up), ok);
+        if (!checked.has(id)) {
+          checked.add(id);
+          fresh++;
+          recordCell(cellId(cat, row, up), ok);
+        }
         if (!ok) {
           wrong++;
           td.className = `${CODES[want].cls} ko`;
           td.replaceChildren(h('s', CODES[filled[id]].text), CODES[want].text);
         }
       }
-      addAnswer(!wrong);
-      if (!wrong) { state.xp += 100; save(); }
+      const complete = !missing && !wrong && !peeked.has(cat);
+      const bonus = complete && rewardOnce(`fill:${cat}:${JSON.stringify(rules)}`, 100);
+      if (wrong) peeked.add(cat);
+      if (fresh) addAnswer(!wrong);
+      // Une vérification partielle sans erreur laisse continuer ; sinon la grille est figée.
+      done = !missing || wrong > 0;
       out.className = `feedback ${wrong ? 'bad' : 'good'}`;
-      out.textContent = wrong ? `${tds.size - wrong} / ${tds.size} justes. Les cases entourées sont corrigées (barré : ta réponse).` : '🏆 Sans faute ! +100 XP';
-      checkBtn.disabled = true;
+      out.textContent = `${count - wrong} / ${count} justes${missing ? ` (${missing} case${missing > 1 ? 's' : ''} vide${missing > 1 ? 's' : ''})` : ''}.`
+        + (wrong ? ' Les cases entourées sont corrigées (barré : ta réponse).' : '')
+        + (bonus ? ' 🏆 Grille complète sans faute du premier coup : +100 XP.' : '');
+      checkBtn.disabled = done;
       out.scrollIntoView({ block: 'nearest' });
     } }, 'Vérifier');
     if (!palette().includes(brush)) brush = 'H';
@@ -203,12 +224,17 @@ export function fillScreen(root) {
           b.setAttribute('aria-pressed', String(b === e.currentTarget));
         }
       } }, h('b', CODES[k].text), h('small', CODES[k].label))));
+    for (const [id, { td }] of tds) {
+      const code = CODES[filled[id]];
+      if (code) { td.className = code.cls; td.textContent = code.text; }
+    }
     body.replaceChildren(
       h('div.tabs', Object.entries({ hard: 'Dures', soft: 'Souples', pair: 'Paires' }).map(([k, label]) =>
-        h(`button.btn${k === cat ? '.on' : ''}`, { onclick: () => { cat = k; filled = {}; render(); } }, label))),
-      h('p.rules', 'Choisis une action, puis touche les cases (à la souris, tu peux glisser).'),
-      brushes, table, checkBtn, out,
-      h('button.btn.wide', { onclick: () => { filled = {}; render(); } }, 'Effacer'));
+        h(`button.btn${k === cat ? '.on' : ''}`, { onclick: () => { cat = k; filled = grids[k]; render(); } }, label))),
+      h('p.rules', 'Choisis une action en bas, puis touche les cases.', h('span.mouse', ' À la souris, tu peux glisser.')),
+      table, checkBtn, out,
+      h('button.btn.wide', { onclick: () => { filled = grids[cat] = {}; render(); } }, 'Effacer'),
+      brushes);
   }
   const release = () => { painting = false; };
   document.addEventListener('pointerup', release);

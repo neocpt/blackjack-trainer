@@ -1,0 +1,22 @@
+# ♠ Blackjack Trainer
+
+Apprendre le **tableau de stratégie de base** du blackjack, puis à **compter les cartes** (Hi-Lo),
+sur téléphone comme sur PC.
+
+**▶ Jouer : https://neocpt.github.io/blackjack-trainer/**
+
+- 10 niveaux sur le tableau, dont un examen chronométré, plus le tableau à remplir de mémoire.
+- 10 niveaux de comptage : valeurs, compte courant, paquets restants, compte vrai, mises, déviations.
+- Une table complète avec coach.
+- Les cases ratées reviennent plus souvent. XP, rangs et étoiles.
+- Règles réglables : S17/H17, double après séparation, abandon, avec ou sans carte cachée.
+- Installable sur l'écran d'accueil et utilisable hors ligne. La progression reste sur l'appareil
+  (un code d'export permet de la transférer).
+
+Jeu d'entraînement : aucun argent réel. Le blackjack reste un jeu d'argent et compter ne garantit aucun gain.
+
+## Développement
+Aucune dépendance. `python -m http.server` à la racine, et `node --test tests/*.test.mjs` pour les tests.
+Voir [CLAUDE.md](CLAUDE.md) pour la structure et la méthode d'évolution.
+
+💬 Un avis ou un bug ? [Ouvre une issue](https://github.com/neocpt/blackjack-trainer/issues/new).

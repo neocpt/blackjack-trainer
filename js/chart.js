@@ -6,7 +6,8 @@ export const SECTION_TITLES = { hard: 'Mains dures', soft: 'Mains souples (avec 
 /** `cell(cat, ligne, croupier)` permet de remplacer le contenu des cases (remplissage, statistiques). */
 export function chartTable(cat, rules, { rows = ROWS[cat], highlight, cell } = {}) {
   return h('table.chart',
-    h('thead', h('tr', h('th', { title: 'Ta main / carte du croupier' }, 'Toi \\ Cr.'), UPS.map((u) => h('th', upText(u))))),
+    h('caption', '↓ ta main · carte visible du croupier →'),
+    h('thead', h('tr', h('th', { 'aria-label': 'ta main' }), UPS.map((u) => h('th', upText(u))))),
     h('tbody', rows.map((row) => h('tr', h('th', rowLabel(cat, row)),
       UPS.map((u) => {
         if (cell) return cell(cat, row, u);

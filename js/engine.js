@@ -162,3 +162,55 @@ export const DEVIATIONS = [
   { name: '13 contre 3', cards: ['10', '3'], up: '3', index: -2, at: 'S', below: 'H' },
 ];
 export const INSURANCE_INDEX = 3;
+
+/** Les indices de déviation ne sont valables que pour un croupier S17 avec carte cachée. */
+export const deviationsApply = (rules) => rules.dealer === 'S17' && rules.hole === 'US';
+
+/** Déviation qui concerne la main, sachant l'action `basic` du tableau. */
+export function deviationFor(cards, up, basic) {
+  // L'abandon reste prioritaire sur les indices de jeu.
+  if (basic === 'R') return null;
+  const { total, soft } = handInfo(cards);
+  return DEVIATIONS.find((d) => {
+    if (upKey(d.up) !== upKey(up)) return false;
+    const ref = d.cards.map((r) => ({ r }));
+    if (isPair(ref)) return isPair(cards) && upKey(cards[0].r) === upKey(d.cards[0]);
+    // Une paire que le tableau sépare ne se joue pas comme un total ; 5,5 se joue comme un 10.
+    return !soft && basic !== 'P' && total === handInfo(ref).total;
+  }) || null;
+}
+
+/** Décision attendue par le coach : tableau seul, ou tableau + déviations (mode compteur). */
+export function coachDecision(cards, up, rules, can, tc, counter) {
+  const basic = bestAction(cards, up, rules, can);
+  const plain = { expected: basic, basic, deviation: null };
+  if (!counter || !deviationsApply(rules)) return plain;
+  const dev = deviationFor(cards, up, basic);
+  if (!dev) return plain;
+  const wanted = tc >= dev.index ? dev.at : dev.below;
+  const allowed = { H: true, S: true, D: can.double, P: can.split, R: can.surrender }[wanted];
+  return wanted !== basic && allowed ? { expected: wanted, basic, deviation: dev } : plain;
+}
+
+/** Explication en une phrase d'une décision du tableau. */
+export function reason(cards, up, action) {
+  const d = value(up === 'T' ? '10' : up);
+  const { total, soft } = handInfo(cards);
+  const pair = isPair(cards) ? upKey(cards[0].r) : null;
+  if (action === 'R') return 'Cette main perd si souvent qu’il vaut mieux sauver la moitié de la mise.';
+  if (action === 'P') {
+    if (pair === 'A') return 'Deux mains qui partent chacune avec un As valent bien mieux qu’un 12.';
+    if (pair === '8') return '16 est une très mauvaise main ; deux mains qui partent de 8 s’en sortent mieux.';
+    return 'Ici, deux mains séparées rapportent plus (ou perdent moins) qu’une seule.';
+  }
+  if (action === 'D') return 'Tu es en bonne position face à cette carte : mise davantage et prends une seule carte.';
+  if (action === 'S') {
+    if (soft) return `${total} souple suffit ici : essayer de l’améliorer rapporte moins.`;
+    if (pair === 'T') return '20 gagne presque toujours : ne le casse pas.';
+    if (total >= 17) return 'Tirer te ferait sauter trop souvent.';
+    return 'Le croupier est en difficulté : ne prends pas le risque de sauter, laisse-le prendre ce risque.';
+  }
+  if (soft) return 'Ton As peut valoir 1 : une carte ne peut pas te faire sauter, tente d’améliorer.';
+  if (total <= 11) return d >= 7 || total <= 8 ? 'Aucune carte ne peut te faire sauter : prends-en une.' : 'Aucune carte ne peut te faire sauter.';
+  return 'Si tu restes, le croupier fera souvent mieux : tu dois tenter d’améliorer.';
+}

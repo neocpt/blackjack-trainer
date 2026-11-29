@@ -1,6 +1,6 @@
 import { makeShoe, hiLo, countOf, trueCount, betUnits, DEVIATIONS, INSURANCE_INDEX, RANKS, SUITS } from '../engine.js';
 import { COUNT_LEVELS, levelById } from '../levels.js';
-import { isUnlocked, addAnswer, finishLevel } from '../store.js';
+import { isUnlocked, addAnswer, finishLevel, visit } from '../store.js';
 import { h, header, cardEl, cardsEl, stepper, signed, fr, rankText, keys, ACTIONS } from '../ui.js';
 import { runQuiz, resultPanel } from '../quiz.js';
 import { levelList } from './home.js';
@@ -13,7 +13,8 @@ const numberChoices = (values) => values.map((v, i) => ({ label: signed(v), valu
 
 /** Choix consécutifs contenant la bonne réponse, sans la placer toujours au milieu. */
 function around(answer, n = 5) {
-  const start = answer - int(0, n - 1);
+  // La réponse + 1 est toujours proposée : c'est le piège de l'arrondi vers le haut.
+  const start = answer - int(0, n - 2);
   return Array.from({ length: n }, (_, i) => start + i);
 }
 
@@ -214,10 +215,12 @@ export function countingLevel(root, id) {
   };
   const goal = level.type === 'stream' ? 'Objectif : 2 comptes exacts sur 3.' : `Objectif : ${Math.ceil(level.questions * 0.9 - 1e-9)} bonnes réponses sur ${level.questions}.`;
   body.append(h('div.panel.lesson', h('h2', level.desc), h('ul', level.tip.map((t) => h('li', { html: t }))),
-    h('p.goal', goal), h('button.btn.primary.wide', { onclick: start }, 'Commencer'),
+    h('p.goal', goal), h('button.btn.primary.wide.go', { onclick: start }, 'Commencer'),
     level.type === 'deviation' ? h('details', h('summary', 'Voir tous les indices'),
       h('ul', h('li', `Assurance : oui dès +${INSURANCE_INDEX}`), DEVIATIONS.map((d) => h('li', `${d.name} : ${ACTIONS[d.at].label.toLowerCase()} dès ${signed(d.index)}, sinon ${ACTIONS[d.below].label.toLowerCase()}`)))) : null));
   root.append(header(`Niveau ${i + 1} · ${level.title}`, '#/counting'), body);
+  visit(id);
+  body.querySelector('.go').focus({ preventScroll: true });
   return () => stop?.();
 }
 
@@ -297,7 +300,8 @@ export function countdownScreen(root) {
         h('div.row', h('button.btn.primary', { onclick: play }, 'Rejouer'), h('a.btn', { href: '#/counting' }, 'Retour'))));
     };
     body.replaceChildren(h('div.panel', h('h2', 'Que vaut la carte cachée ?'),
-      h('div.choices', { style: '--cols:3' }, [-1, 0, 1].map((v) => h('button.btn.choice', { onclick: () => answer(v) }, signed(v))))));
+      h('div.choices', { style: '--cols:3' }, [-1, 0, 1].map((v, i) => h('button.btn.choice', { onclick: () => answer(v) }, signed(v), h('kbd', String(i + 1)))))));
+    unbind = keys((k) => (['1', '2', '3'].includes(k) ? () => answer(Number(k) - 2) : null));
   }
   intro();
   root.append(header('Défi du paquet', '#/counting'), body);
