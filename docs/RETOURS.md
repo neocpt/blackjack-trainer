@@ -17,7 +17,7 @@ Les points traités sont listés dans le CHANGELOG (1.1.0).
   Décision (1.2.0) : thème « Nuit » par défaut, 3 autres au choix dont l’ancien. Préférence du propriétaire à confirmer.
 
 - « Pour la synchronisation, un identifiant unique à 4 chiffres par joueur, à rentrer une seule fois par appareil. »
-  Décision : développé (voir `server/LISEZMOI.md`), activation en attente d'un hébergement.
+  Décision : développé (voir `server/LISEZMOI.md`), activé en 1.3.0 sur Cloudflare Workers ; le propriétaire a accepté que l’adresse du serveur soit visible.
   À savoir : 4 chiffres se devinent ; les essais sont limités côté serveur.
 
 ## Idées gardées pour plus tard

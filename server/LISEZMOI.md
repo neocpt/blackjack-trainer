@@ -2,9 +2,10 @@
 
 GitHub Pages ne peut rien enregistrer : la synchronisation a besoin de ce petit serveur,
 prévu pour **Cloudflare Workers** (offre gratuite, objet durable avec stockage SQLite).
-**État : prêt et testé en local, pas encore déployé.** Tant que `js/config.js` est vide, le jeu masque la fonction.
+**État : en ligne depuis le 29/11/2026** (adresse dans `js/config.js` ; si elle est vide, le jeu masque la fonction).
+Après une modification de `server/` : `npx wrangler@4 deploy` dans ce dossier (un `git push` ne met pas le serveur à jour).
 
-## Mettre en service
+## Première mise en service (faite)
 1. Le propriétaire crée un compte Cloudflare gratuit (lui-même : e-mail et mot de passe).
 2. Dans ce dossier : `npx wrangler login` (il autorise dans son navigateur), puis `npx wrangler deploy`.
 3. Reporter l'adresse `https://blackjack-trainer-sync.….workers.dev` dans `js/config.js`.

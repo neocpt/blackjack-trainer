@@ -2,6 +2,11 @@
 // ce qui évite deux écritures simultanées et rend les limites d'essais fiables.
 import { handle, ALLOWED_ORIGIN, LIMITS } from './sync-core.js';
 
+async function fingerprint(text) {
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(hash).slice(0, 12)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
 export class Players {
   constructor(ctx) { this.storage = ctx.storage; }
 
@@ -15,7 +20,8 @@ export class Players {
     let input;
     try { input = text.length <= LIMITS.maxBytes + 1000 ? JSON.parse(text) : null; }
     catch { input = null; }
-    const ip = request.headers.get('CF-Connecting-IP') || 'inconnue';
+    // Seule une empreinte de l'adresse est conservée : elle suffit pour limiter les essais.
+    const ip = await fingerprint(request.headers.get('CF-Connecting-IP') || 'inconnue');
     const { status, body } = await handle(action, input, { store, ip });
     return Response.json(body, { status });
   }

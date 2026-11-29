@@ -11,7 +11,7 @@ sur téléphone comme sur PC.
 - Les cases ratées reviennent plus souvent. XP, rangs et étoiles.
 - Règles réglables : S17/H17, double après séparation, abandon, avec ou sans carte cachée.
 - Installable sur l'écran d'accueil et utilisable hors ligne. La progression reste sur l'appareil
-  (un code d'export permet de la transférer).
+  ou se synchronise entre appareils avec un code joueur à 4 chiffres (ce n’est pas un mot de passe).
 
 Jeu d'entraînement : aucun argent réel. Le blackjack reste un jeu d'argent et compter ne garantit aucun gain.
 

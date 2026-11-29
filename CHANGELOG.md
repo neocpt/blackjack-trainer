@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.3.0 (29/11/2026) : synchronisation activée
+- Code joueur à 4 chiffres (Réglages et aide → Synchronisation), à saisir une seule fois par appareil.
+- Serveur Cloudflare Workers ; seules des empreintes d’adresses IP sont conservées pour limiter les essais.
+
 ## 1.2.0 (29/11/2026) : compte plus clair à la table
 - Le bandeau montre le calcul (courant ÷ paquets → vrai), dit si c'est favorable et donne la mise conseillée.
 - Un appui dessus explique chaque chiffre avec les valeurs du moment.

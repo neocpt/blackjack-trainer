@@ -79,7 +79,7 @@ export function settingsScreen(root) {
   const field = (label, key, options, parse = (v) => v) => h('label.field', label,
     h('select', { onchange: (e) => { rules[key] = parse(e.target.value); save(); status.textContent = `✓ Enregistré : ${rulesText(rules)}`; } },
       options.map(([v, t]) => h('option', { value: String(v), selected: String(rules[key]) === String(v) }, t))));
-  const code = h('textarea', { rows: 3, placeholder: 'Colle ici un code de sauvegarde', 'aria-label': 'Code de sauvegarde' });
+  const code = h('textarea', { rows: 3, placeholder: 'Colle ici un texte de sauvegarde', 'aria-label': 'Texte de sauvegarde' });
   const saveMsg = h('p.rules', { 'aria-live': 'polite' });
   const issue = `${REPO}/issues/new?title=${encodeURIComponent('Avis : ')}&body=${encodeURIComponent(`\n\n---\nVersion ${VERSION}`)}`;
 
@@ -122,18 +122,18 @@ export function settingsScreen(root) {
         h('li', 'Sur téléphone : menu du navigateur → « Ajouter à l’écran d’accueil » pour l’installer. Il marche ensuite hors ligne.'))),
     h('section.panel', h('h2', 'Progression'),
       h('label.check', h('input', { type: 'checkbox', checked: state.unlockAll, onchange: (e) => { state.unlockAll = e.target.checked; save(); } }), ' Débloquer tous les niveaux'),
-      h('p.rules', 'Pour passer du téléphone au PC : exporte le code sur un appareil, importe-le sur l’autre.'),
+      h('p.rules', 'Sauvegarde manuelle, en secours : exporte le texte de sauvegarde sur un appareil et importe-le sur l’autre.'),
       code,
       h('div.row',
         h('button.btn', { onclick: async () => {
           code.value = exportCode();
           code.select();
-          try { await navigator.clipboard.writeText(code.value); saveMsg.textContent = '✓ Code copié.'; }
-          catch { saveMsg.textContent = 'Copie le code ci-dessus.'; }
+          try { await navigator.clipboard.writeText(code.value); saveMsg.textContent = '✓ Sauvegarde copiée.'; }
+          catch { saveMsg.textContent = 'Copie le texte ci-dessus.'; }
         } }, 'Exporter'),
         h('button.btn', { onclick: () => {
           try { importCode(code.value); saveMsg.textContent = '✓ Progression importée.'; }
-          catch { saveMsg.textContent = '✗ Code invalide.'; }
+          catch { saveMsg.textContent = '✗ Sauvegarde invalide.'; }
         } }, 'Importer'),
         h('button.btn.danger', { onclick: () => {
           if (confirm('Effacer toute la progression de cet appareil ? Il sera aussi dissocié de ton code.')) { sync.unlink(); reset(); location.hash = '#/'; }
