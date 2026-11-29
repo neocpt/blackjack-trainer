@@ -17,6 +17,7 @@ const fresh = () => ({
   table: { bankroll: 1000, hands: 0, decisions: 0, good: 0, countAsked: 0, countGood: 0, showCount: false, coach: true, counter: false, chip: 10, lastBets: null, speed: 700 },
   answers: 0,
   correct: 0,
+  poker: { stack: 1000, hands: 0, decisions: 0, good: 0, net: 0, coach: true, speed: 850 },
   rewards: {},        // récompense -> jour du dernier gain
   lastLevel: '',
   updatedAt: 0,

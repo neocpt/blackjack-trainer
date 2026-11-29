@@ -1,7 +1,7 @@
 {
-  "name": "Blackjack Trainer",
-  "short_name": "BJ Trainer",
-  "description": "Apprendre le tableau du blackjack et le comptage des cartes",
+  "name": "Casino Trainer : blackjack et poker",
+  "short_name": "Casino Trainer",
+  "description": "S’entraîner au blackjack et au poker, avec des jetons fictifs",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",

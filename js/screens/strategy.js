@@ -76,7 +76,7 @@ const weakCount = () => Object.values(state.cells).filter((c) => c.w > 0).length
 export function strategyHome(root) {
   const weak = weakCount();
   const tile = (href, title, sub, cls = '') => h(`a.tile${cls}`, { href }, h('b', title), h('small', sub));
-  root.append(header('Tableau de stratégie'),
+  root.append(header('Tableau de stratégie', '#/blackjack'),
     h('div.tiles',
       tile('#/chart', '📋 Le tableau', 'Consulter'),
       tile('#/fill', '🖌️ Le remplir', 'De mémoire'),

@@ -59,6 +59,20 @@ limites de mise (500 par case et 5 à 100 sur le 2+1 sont des valeurs du jeu).
   Seul le **style** est repris ; tous les dessins (`js/scene.js`, CSS) sont originaux : ni image, ni logo, ni nom d’un éditeur.
 - Ensuite : « fais aussi un jeu de poker avec les mêmes tutos » et « la même table que Winamax si possible » (mêmes limites).
 
+## Poker (29/11/2026)
+- Choix du propriétaire : adversaires ordinateurs **et plus tard des amis** ; cash game à 6 ; dans le même jeu.
+- Table « comme Winamax si possible ». winamax.fr est bloqué par le navigateur utilisé (non contourné) ; référence vue :
+  capture d’une table mobile dans un test d’Eurosport. Disposition et ambiance reprises, dessins originaux, aucun logo.
+- Limites : tableaux de mains de départ et face à une relance = repères simplifiés écrits pour le jeu, non vérifiés
+  contre un solveur ; après le flop le coach calcule contre des mains au hasard (optimiste face à une mise) ;
+  adversaires simples. Vérifié : évaluation des mains (fréquences exactes sur les 2 598 960 mains), 4 000 mains simulées.
+- **Pas encore testé par des joueurs simulés.**
+
+### Parties avec des amis (à faire)
+`js/poker-engine.js` est pur et fournit `view(siège)` qui cache les cartes des autres : le serveur doit faire tourner le
+moteur (jamais le navigateur d’un joueur), avec un objet durable par salon et des WebSockets, un code de salon, un délai
+de réponse, la gestion des déconnexions et des limites anti-abus.
+
 ## Idées gardées pour plus tard
 | Idée | Demandée par |
 | --- | --- |

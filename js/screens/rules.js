@@ -63,7 +63,7 @@ export function rulesScreen(root) {
           : h('button.btn.primary', { onclick: () => { i++; draw(); } }, 'Suivant')));
   };
   draw();
-  root.append(header('Règles et lexique'), card,
+  root.append(header('Règles et lexique', '#/blackjack'), card,
     h('div.panel', h('h2', 'Lexique'), h('dl', GLOSSARY.map(([t, d]) => [h('dt', t), h('dd', d)]))),
     h('div.panel', h('h2', 'Avant d’imaginer le vrai casino'),
       h('ul',

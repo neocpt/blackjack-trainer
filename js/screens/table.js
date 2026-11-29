@@ -502,6 +502,6 @@ export function tableScreen(root) {
     return k === ' ' || k === 'Enter' ? deal : null;
   });
   render();
-  root.append(header('Table de jeu'), body, h('p.rules', `${rulesText(state.rules)} · 2+1 · jusqu’à ${MAX_BOXES} mains · jetons fictifs · v${VERSION}.`), overlay);
+  root.append(header('Table de jeu', '#/blackjack'), body, h('p.rules', `${rulesText(state.rules)} · 2+1 · jusqu’à ${MAX_BOXES} mains · jetons fictifs · v${VERSION}.`), overlay);
   return () => { clearTimeout(timer); unbind(); };
 }

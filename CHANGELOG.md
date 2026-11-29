@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 2.0.0 (29/11/2026) : le poker arrive
+- Le jeu devient « Casino Trainer » : blackjack et poker, avec le même code joueur et la même progression.
+- 10 niveaux de poker : comparer des mains, mains de départ par position, face à une relance, outs, règle des 2 et 4, cote du pot.
+- Classement des mains, tableaux de mains de départ, règles et lexique.
+- Cash game à 6 contre cinq adversaires simulés, table verticale sur téléphone et horizontale sur PC, jeu à 4 couleurs,
+  mise réglable, coach et aide.
+- Corrigé : le mot « null » apparaissait sur l’accueil depuis la 1.1.0 dès qu’on avait répondu à une question.
+- À venir : les parties en ligne avec des amis.
+
 ## 1.5.0 (29/11/2026) : nouvelle apparence de la table
 - Tapis bleu avec rebord en bois, croupier et râtelier de jetons, sabot d’où partent les cartes.
 - Inscriptions en arc, cases lumineuses, piles de jetons, totaux en pastilles, étiquettes de résultat.

@@ -195,7 +195,7 @@ function runStream(root, { cards, ms, group, rounds = 3, levelId, retry, nextHre
 }
 
 export function countingHome(root) {
-  root.append(header('Comptage des cartes'),
+  root.append(header('Comptage des cartes', '#/blackjack'),
     h('div.tiles',
       h('a.tile', { href: '#/countdown' }, h('b', '⏱️ Défi du paquet'), h('small', 'Trouve la carte cachée')),
       h('a.tile', { href: '#/speed' }, h('b', '⚡ Vitesse libre'), h('small', 'Réglages au choix'))),

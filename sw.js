@@ -1,9 +1,10 @@
 // Réseau d'abord : les mises à jour arrivent tout de suite ; le cache sert hors ligne.
 // Tout nouveau fichier du jeu doit être ajouté à FILES (un test le vérifie).
-const CACHE = 'bjt-1.5.0';
+const CACHE = 'bjt-2.0.0';
 const FILES = ['./', 'index.html', 'css/style.css', 'manifest.webmanifest', 'icons/icon-192.png',
-  ...['app', 'engine', 'table-engine', 'levels', 'store', 'ui', 'chart', 'quiz', 'version', 'themes', 'config', 'sync', 'sync-merge', 'sidebets', 'update', 'scene'].map((f) => `js/${f}.js`),
-  ...['home', 'strategy', 'counting', 'table', 'profile', 'rules'].map((f) => `js/screens/${f}.js`)];
+  ...['app', 'engine', 'table-engine', 'levels', 'store', 'ui', 'chart', 'quiz', 'version', 'themes', 'config', 'sync', 'sync-merge', 'sidebets', 'update', 'scene',
+    'poker-hand', 'poker-engine', 'poker-strategy', 'poker-bots', 'poker-quiz'].map((f) => `js/${f}.js`),
+  ...['home', 'strategy', 'counting', 'table', 'profile', 'rules', 'poker', 'poker-table'].map((f) => `js/screens/${f}.js`)];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));

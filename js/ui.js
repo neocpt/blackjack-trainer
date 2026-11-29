@@ -28,7 +28,8 @@ export function cardEl(card, { small = false, hidden = false } = {}) {
   if (hidden) return h(`div.card.back${small ? '.small' : ''}`, { role: 'img', 'aria-label': 'carte cachée' });
   const red = card.s === '♥' || card.s === '♦';
   const r = rankText(card.r);
-  return h(`div.card${red ? '.red' : ''}${small ? '.small' : ''}`, { role: 'img', 'aria-label': `${r} ${card.s}` },
+  const suit = { '♠': 'ss', '♥': 'sh', '♦': 'sd', '♣': 'sc' }[card.s] || 'ss';
+  return h(`div.card.${suit}${red ? '.red' : ''}${small ? '.small' : ''}`, { role: 'img', 'aria-label': `${r} ${card.s}` },
     h('span.corner', r, h('i', card.s)), h('span.pip', card.s));
 }
 

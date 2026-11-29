@@ -31,6 +31,11 @@ export function merge(a, b) {
   const diff = dayValue(sa.last) - dayValue(sb.last);
   out.streak = diff > 0 ? sa : diff < 0 ? sb : { last: sa.last || '', days: Math.max(sa.days || 0, sb.days || 0) };
 
+  if (isObject(a.poker) && isObject(b.poker)) {
+    out.poker = { ...old.poker, ...recent.poker };
+    for (const k of ['hands', 'decisions', 'good']) out.poker[k] = Math.max(a.poker[k] || 0, b.poker[k] || 0);
+  }
+
   if (isObject(a.table) && isObject(b.table)) {
     out.table = { ...old.table, ...recent.table };
     for (const k of ['hands', 'decisions', 'good', 'countAsked', 'countGood']) out.table[k] = Math.max(a.table[k] || 0, b.table[k] || 0);

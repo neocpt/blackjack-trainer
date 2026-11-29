@@ -14,6 +14,12 @@ dépendance ni compilation. En ligne : https://neocpt.github.io/blackjack-traine
 5. Noter la remarque et la décision dans `docs/RETOURS.md`.
 6. Commit (fichiers précis) + push, vérifier la page en ligne, fermer l'issue traitée.
 
+## Pièges déjà rencontrés
+- `element.append(null)` ou `append(liste)` écrit « null » ou « [object …] » à l'écran : passer par `h()` (qui filtre) ou `...liste`.
+  Dans les contrôles au navigateur, chercher `null|undefined|NaN|[object`, **avec une progression non vide**.
+- Tester l'animation de distribution sur **plusieurs donnes d'affilée**, pas seulement la première.
+- Toujours publier avec `node tools/version.mjs x.y.z` (sinon les joueurs gardent d'anciens fichiers).
+
 ## Tests par des joueurs simulés
 Pour une grosse évolution, lancer 2 ou 3 agents « joueurs » (modèle sonnet) avec des profils différents
 (débutant sur petit téléphone, apprenti compteur, expert sur PC qui vérifie l'exactitude).
@@ -27,6 +33,7 @@ Vérifier chaque retour avant de le corriger.
 | Tableau, règles, comptage, déviations | `js/engine.js` (+ tableaux de référence dans `tests/`) |
 | Déroulement d'une donne, paiements | `js/table-engine.js` |
 | Écrans | `js/screens/*.js` ; routes dans `js/app.js` |
+| Poker : mains, table, adversaires, tableaux, questions | `js/poker-*.js` (purs, testés dans `tests/poker.test.mjs`) ; écrans `js/screens/poker*.js` ; niveaux `POKER_LEVELS` |
 | Sauvegarde du joueur, XP, rangs | `js/store.js` (toute nouvelle clé a une valeur par défaut dans `fresh()`) |
 | Style et thèmes | `css/style.css` (variables par thème), `js/themes.js` ; pas de couleur de fond ou de texte écrite en dur |
 | Synchronisation | `js/sync.js`, `js/sync-merge.js`, `js/config.js`, `server/` (voir `server/LISEZMOI.md`) ; toute nouvelle donnée de progression doit avoir sa règle de fusion |

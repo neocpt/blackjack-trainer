@@ -59,6 +59,29 @@ export const COUNT_LEVELS = [
     tip: ['Certaines décisions changent quand le compte vrai atteint un seuil (« indice »).', 'À connaître d’abord : <b>assurance</b> à partir de +3, <b>16 contre 10</b> rester à partir de 0, <b>15 contre 10</b> rester à partir de +4.', 'Ces indices valent pour un croupier qui <b>reste sur 17 souple (S17)</b>. Sans carte cachée, les doubles et séparations contre 10 ou As sont retirés.', 'Quand le tableau dit d’abandonner (si c’est autorisé), l’abandon reste prioritaire.'] },
 ];
 
-export const ALL_LEVELS = [...STRATEGY_LEVELS, ...COUNT_LEVELS];
+export const POKER_LEVELS = [
+  { id: 'p1', type: 'duel', title: 'Qui gagne ?', desc: 'Comparer deux mains', questions: 15,
+    tip: ['Chaque joueur prend ses <b>5 meilleures cartes</b> parmi ses 2 cartes et les 5 du tableau.', 'À combinaison égale, la hauteur puis les cartes d’accompagnement départagent.'] },
+  { id: 'p2', type: 'best', title: 'Lire sa main', desc: 'Trouver sa meilleure combinaison', questions: 15,
+    tip: ['Regarde d’abord les couleurs (5 identiques ?), puis les suites, puis les cartes de même hauteur.'] },
+  { id: 'p3', type: 'open', positions: ['UTG'], title: 'Mains de départ : UTG', desc: 'Le premier à parler joue serré', questions: 20, fastMs: 4000,
+    tip: ['Avant le flop, la plupart des mains se <b>passent</b>.', 'Premier à parler, cinq joueurs peuvent encore avoir mieux : on ne joue que du solide.', 'Quand tu joues, <b>relance</b> au lieu de seulement suivre la grosse blinde.'] },
+  { id: 'p4', type: 'open', positions: ['HJ', 'CO'], title: 'Mains de départ : HJ et CO', desc: 'Plus tu parles tard, plus tu élargis', questions: 20, fastMs: 4000,
+    tip: ['Moins de joueurs restent à parler : tu peux ouvrir davantage de mains.'] },
+  { id: 'p5', type: 'open', positions: ['BTN', 'SB'], title: 'Bouton et petite blinde', desc: 'Les places où l’on attaque', questions: 20, fastMs: 4000,
+    tip: ['Au <b>bouton</b>, tu parleras en dernier à tous les tours suivants : tu joues beaucoup de mains.', 'En <b>petite blinde</b>, un peu moins : après le flop tu parleras en premier.'] },
+  { id: 'p6', type: 'facing', title: 'Face à une relance', desc: 'Sur-relancer, suivre ou passer', questions: 20, fastMs: 5000,
+    tip: ['Quelqu’un a relancé : il a souvent une bonne main. Tu <b>resserres</b>.', 'Sur-relance avec le meilleur, suis avec les mains qui jouent bien après le flop.', 'En grosse blinde tu as déjà payé une partie : tu défends plus large.'] },
+  { id: 'p7', type: 'outs', title: 'Compter ses outs', desc: 'Les cartes qui t’améliorent', questions: 12, fastMs: 9000,
+    tip: ['Tirage couleur : <b>9</b> outs.', 'Tirage quinte par les deux bouts : <b>8</b>. Par le ventre : <b>4</b>.', 'Paire servie vers un brelan : <b>2</b>. Double paire vers un full : <b>4</b>.', 'Quand deux tirages se cumulent, ne compte pas deux fois la même carte.'] },
+  { id: 'p8', type: 'rule', title: 'La règle des 2 et 4', desc: 'Transformer des outs en pourcentage', questions: 15,
+    tip: ['Au <b>flop</b>, avec deux cartes à venir : outs × <b>4</b>.', 'Au <b>tournant</b>, une carte à venir : outs × <b>2</b>.', 'Attention : « × 4 » ne vaut que si tu verras les deux cartes sans payer de nouveau (tapis au flop par exemple).'] },
+  { id: 'p9', type: 'odds', title: 'La cote du pot', desc: 'Combien faut-il gagner pour suivre ?', questions: 15, fastMs: 8000,
+    tip: ['Part nécessaire = <b>mise à payer ÷ pot final</b>.', 'Pot de 100, mise de 50 : tu paies 50 pour un pot final de 200, il faut <b>25 %</b>.'] },
+  { id: 'p10', type: 'call', title: 'Suivre ou passer ?', desc: 'Réunir outs et cote du pot', questions: 15, fastMs: 9000,
+    tip: ['1. Compte tes chances (outs × 2 pour une carte).', '2. Calcule la part nécessaire.', '3. Suis seulement si tes chances la dépassent.'] },
+];
+
+export const ALL_LEVELS = [...STRATEGY_LEVELS, ...COUNT_LEVELS, ...POKER_LEVELS];
 export const levelById = (id) => ALL_LEVELS.find((l) => l.id === id);
-export const trackOf = (id) => (id[0] === 's' ? STRATEGY_LEVELS : COUNT_LEVELS);
+export const trackOf = (id) => ({ s: STRATEGY_LEVELS, c: COUNT_LEVELS, p: POKER_LEVELS }[id[0]]);
