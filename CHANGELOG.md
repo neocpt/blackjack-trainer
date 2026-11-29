@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 1.2.0 (29/11/2026) : compte plus clair à la table
+- Le bandeau montre le calcul (courant ÷ paquets → vrai), dit si c'est favorable et donne la mise conseillée.
+- Un appui dessus explique chaque chiffre avec les valeurs du moment.
+- La case « Mode compteur » s’appelle « Coach compteur ».
+- Nouveau design : 4 thèmes au choix dans les réglages (Nuit par défaut, Casino, Clair, Tapis vert). Icône mise à jour.
+- Synchronisation par code à 4 chiffres : développée et testée en local, **pas encore activée** (serveur à déployer).
+
 ## 1.1.0 (29/11/2026) : après les premiers tests par joueurs simulés
 **Corrigé**
 - Écrans « Le tableau » et « Mes progrès » qui affichaient `[object HTMLElement]`.

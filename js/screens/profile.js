@@ -3,6 +3,8 @@ import { state, save, exportCode, importCode, reset, rank, currentStreak } from 
 import { h, header } from '../ui.js';
 import { chartTable, rulesText, SECTION_TITLES } from '../chart.js';
 import { VERSION, REPO } from '../version.js';
+import * as sync from '../sync.js';
+import { THEMES, applyTheme } from '../themes.js';
 
 const pct = (a, b) => (b ? `${Math.round((a / b) * 100)} %` : '—');
 
@@ -24,6 +26,53 @@ export function statsScreen(root) {
     h('a.btn.primary.wide', { href: '#/mistakes' }, 'Travailler mes erreurs'));
 }
 
+/** Carte « Synchronisation ». Renvoie [élément, nettoyage]. */
+function syncPanel() {
+  const box = h('section.panel');
+  let message = '';
+  let busy = false;
+  const run = async (task) => {
+    if (busy) return;
+    busy = true;
+    message = 'Connexion…';
+    draw();
+    try { await task(); message = ''; }
+    catch (e) { message = e.name === 'Error' ? `✗ ${e.message}` : '✗ Serveur injoignable. Vérifie ta connexion.'; }
+    busy = false;
+    draw();
+  };
+  function draw() {
+    const { code, status } = sync.info();
+    const input = h('input.code', { inputmode: 'numeric', maxlength: 4, placeholder: '0000', autocomplete: 'off', 'aria-label': 'Code à 4 chiffres' });
+    const connect = () => {
+      const value = input.value.trim();
+      if (!/^\d{4}$/.test(value)) { message = '✗ Le code contient 4 chiffres.'; draw(); return; }
+      run(() => sync.join(value));
+    };
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') connect(); });
+    const note = h('p.rules', { 'aria-live': 'polite' }, message || status);
+    box.replaceChildren(h('h2', 'Synchronisation'), ...(code ? [
+      h('p', 'Ton code joueur :'),
+      h('p.mycode', code),
+      h('p.rules', 'Saisis-le une seule fois sur ton autre appareil : la progression sera ensuite partagée automatiquement.'),
+      note,
+      h('div.row',
+        h('button.btn', { onclick: () => sync.push() }, 'Synchroniser'),
+        h('button.btn.danger', { onclick: () => { if (confirm('Dissocier cet appareil ? Note ton code pour pouvoir revenir.')) { sync.unlink(); draw(); } } }, 'Dissocier cet appareil')),
+    ] : [
+      h('p.rules', 'Garde la même progression sur ton téléphone et ton PC. Un code à 4 chiffres n’est pas un mot de passe : quelqu’un qui le devine peut voir et modifier ta progression.'),
+      h('button.btn.primary.wide', { onclick: () => run(sync.create), disabled: busy }, 'Créer mon code'),
+      h('p.rules', 'Tu as déjà un code ?'),
+      h('div.joinline', input, h('button.btn', { onclick: connect, disabled: busy }, 'Associer')),
+      note,
+    ]));
+  }
+  draw();
+  // On ne redessine pas pendant la saisie d'un code.
+  const stop = sync.watch(() => { if (sync.info().code) draw(); });
+  return [box, stop];
+}
+
 export function settingsScreen(root) {
   const rules = state.rules;
   const status = h('p.rules', { 'aria-live': 'polite' });
@@ -34,7 +83,23 @@ export function settingsScreen(root) {
   const saveMsg = h('p.rules', { 'aria-live': 'polite' });
   const issue = `${REPO}/issues/new?title=${encodeURIComponent('Avis : ')}&body=${encodeURIComponent(`\n\n---\nVersion ${VERSION}`)}`;
 
+  const themes = h('div.themes', THEMES.map((t) => {
+    const button = h(`button.theme${state.theme === t.id ? '.on' : ''}`, { 'aria-pressed': String(state.theme === t.id), onclick: () => {
+      state.theme = t.id;
+      save();
+      applyTheme(t.id);
+      for (const b of themes.children) {
+        b.classList.toggle('on', b === button);
+        b.setAttribute('aria-pressed', String(b === button));
+      }
+    } }, h('span.dots', t.swatch.map((color) => h('i', { style: `background:${color}` }))), h('b', t.name), h('small', t.desc));
+    return button;
+  }));
+
+  const [syncBox, stopSync] = sync.enabled() ? syncPanel() : ['', undefined];
   root.append(header('Réglages et aide'),
+    h('section.panel', h('h2', 'Apparence'), themes),
+    syncBox,
     h('section.panel', h('h2', 'Règles de la table'),
       h('p.rules', 'Choisis celles de ton casino : le tableau et les exercices s’adaptent.'),
       field('Le croupier a-t-il une carte cachée ?', 'hole', [['US', 'Oui (règle américaine)'], ['ENHC', 'Non (fréquent en France et en Europe)']]),
@@ -71,11 +136,12 @@ export function settingsScreen(root) {
           catch { saveMsg.textContent = '✗ Code invalide.'; }
         } }, 'Importer'),
         h('button.btn.danger', { onclick: () => {
-          if (confirm('Effacer toute ta progression ?')) { reset(); location.hash = '#/'; }
+          if (confirm('Effacer toute la progression de cet appareil ? Il sera aussi dissocié de ton code.')) { sync.unlink(); reset(); location.hash = '#/'; }
         } }, 'Tout effacer')),
       saveMsg),
     h('section.panel', h('h2', 'Ton avis'),
       h('p', 'Un bug, une idée ? Envoie-le pour la prochaine version (compte GitHub nécessaire).'),
       h('a.btn.primary', { href: issue, target: '_blank', rel: 'noopener' }, '💬 Donner mon avis')),
     h('p.foot', `v${VERSION}. Le blackjack reste un jeu d’argent : compter donne au mieux un faible avantage et ne garantit aucun gain. Joueurs Info Service : 09 74 75 13 13.`));
+  return stopSync;
 }

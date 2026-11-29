@@ -40,6 +40,6 @@ export function home(root) {
       item('#/table', '🃏', 'La table', 'Partie complète avec coach'),
       item('#/rules', '📖', 'Règles et lexique', 'Comprendre le jeu et les mots'),
       item('#/stats', '📈', 'Mes progrès', 'Précision et points faibles'),
-      item('#/settings', '⚙️', 'Réglages et aide', 'Règles, sauvegarde, avis')),
+      item('#/settings', '⚙️', 'Réglages et aide', 'Thème, règles, sauvegarde, avis')),
     h('p.foot', `v${VERSION} · Jeu d’entraînement, sans argent réel.`));
 }

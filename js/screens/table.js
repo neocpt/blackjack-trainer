@@ -155,6 +155,38 @@ export function tableScreen(root) {
       input.el, check, out, extra), { input, validate });
   }
 
+  const outlook = (tc) => (tc >= 2 ? 'Favorable' : tc >= 0 ? 'Neutre' : 'Défavorable');
+  const decimal = (n) => (n < 0 ? '−' : '+') + fr(Math.abs(Math.round(n * 100) / 100));
+
+  /** Explication du compte avec les chiffres du moment. */
+  function openHelp() {
+    const tc = currentCount();
+    const raw = table.running / table.decksLeft;
+    const step = (title, ...text) => h('div.step', h('h3', title), ...text.map((t) => h('p', t)));
+    open('Comprendre le compte', h('div',
+      step(`1. Compte courant : ${signed(table.running)}`,
+        'Chaque carte sortie depuis le dernier mélange compte : 2 à 6 = +1 · 7, 8, 9 = 0 · 10, J, Q, K, As = −1.',
+        'Positif : il est sorti surtout des petites cartes. Négatif : surtout des grosses.'),
+      step(`2. Paquets restants : ${fr(table.decksLeft)}`, 'Ce qu’il reste à distribuer dans le sabot, au demi-paquet près.'),
+      step(`3. Compte vrai : ${signed(tc)}`,
+        `${signed(table.running)} ÷ ${fr(table.decksLeft)} = ${table.running ? decimal(raw) : '0'}, arrondi vers le bas : ${signed(tc)}.`),
+      step(`4. Ce que tu en fais : mise ${betUnits(tc) * UNIT}`,
+        `${outlook(tc)}. Plus le compte vrai est haut, plus il reste de 10 et d’As en proportion, et plus tu peux miser.`,
+        `Échelle du jeu : +1 ou moins → ${UNIT} · +2 → ${2 * UNIT} · +3 → ${4 * UNIT} · +4 → ${6 * UNIT} · +5 ou plus → ${8 * UNIT} jetons.`),
+      step('Les cases à cocher',
+        '« Voir le compte » affiche ce bandeau. Décoche-la pour t’entraîner à compter de tête.',
+        '« Coach compteur » : le coach attend les coups qui changent avec le compte (les « déviations ») et juge l’assurance dessus.')));
+  }
+
+  function countBadge() {
+    // Toujours présent pour que l'écran ne bouge pas quand on affiche le compte.
+    if (!prefs.showCount) return h('div.count-badge.invisible', { 'aria-hidden': 'true' }, h('span', '·'), h('small', '·'));
+    const tc = currentCount();
+    return h('button.count-badge', { onclick: openHelp, 'aria-label': 'Comprendre le compte' },
+      h('span', `Courant ${signed(table.running)} ÷ ${fr(table.decksLeft)} paquets → Vrai ${signed(tc)}`),
+      h('small', `${outlook(tc)} · mise conseillée : ${betUnits(tc) * UNIT}  ⓘ`));
+  }
+
   // ---- Affichage ----
   const toggle = (label, key, title) => h('label', { title }, h('input', { type: 'checkbox', checked: prefs[key], onchange: (e) => {
     prefs[key] = e.target.checked;
@@ -213,8 +245,7 @@ export function tableScreen(root) {
     const crowded = table.hands.length > 2 || table.hands.some((x) => x.cards.length > 4);
     const felt = h(`div.felt.game${crowded ? '.crowded' : ''}`,
       h('div.shoe-info', `Sabot : ${table.shoe.length} cartes`),
-      // Toujours présent pour que l'écran ne bouge pas quand on affiche le compte.
-      h(`div.count-badge${prefs.showCount ? '' : '.invisible'}`, prefs.showCount ? `Courant ${signed(table.running)} · Vrai ${signed(currentCount())} · ${fr(table.decksLeft)} paquets` : '·'),
+      countBadge(),
       banner() ? h('div.banner', banner()) : null,
       h('div.seat', h('small', visible.length ? `Croupier · ${handInfo(visible).total}` : 'Croupier'), h('div.cards', dealerCards)),
       h('div.hands', table.hands.map((hand, i) => h(`div.seat${live && i === table.active && table.hands.length > 1 ? '.active' : ''}`,
@@ -228,7 +259,7 @@ export function tableScreen(root) {
       h('div.tools',
         toggle('Coach', 'coach', 'Corrige chaque décision'),
         toggle('Voir le compte', 'showCount', 'Affiche le compte'),
-        toggle('Mode compteur', 'counter', 'Juge aussi les déviations et l’assurance selon le compte'),
+        toggle('Coach compteur', 'counter', 'Juge aussi les déviations et l’assurance selon le compte'),
         h('button.link', { onclick: openCount }, '🧮 Tester mon compte'),
         h('button.link', { onclick: openChart }, '📋 Tableau')),
       prefs.counter && !deviationsApply(table.rules)

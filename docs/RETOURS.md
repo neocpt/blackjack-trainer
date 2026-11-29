@@ -9,6 +9,17 @@ ils repèrent bien les bugs et les incohérences, moins bien le plaisir de jeu e
 
 Les points traités sont listés dans le CHANGELOG (1.1.0).
 
+## Retour du propriétaire, version 1.1.0 (29/11/2026)
+- « Je ne comprends pas trop ce que ça veut dire quand j'active le compteur » (bandeau `Courant −7 · Vrai −2 · 5,5 paquets`).
+  Décision (1.2.0) : montrer le calcul et la mise conseillée dans le bandeau, ajouter l'explication au toucher.
+
+- « Je trouve que l’interface est moche en vert comme ça, je ne sais pas ce que tu pourrais changer. »
+  Décision (1.2.0) : thème « Nuit » par défaut, 3 autres au choix dont l’ancien. Préférence du propriétaire à confirmer.
+
+- « Pour la synchronisation, un identifiant unique à 4 chiffres par joueur, à rentrer une seule fois par appareil. »
+  Décision : développé (voir `server/LISEZMOI.md`), activation en attente d'un hébergement.
+  À savoir : 4 chiffres se devinent ; les essais sont limités côté serveur.
+
 ## Idées gardées pour plus tard
 | Idée | Demandée par |
 | --- | --- |

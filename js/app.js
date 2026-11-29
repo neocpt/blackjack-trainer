@@ -1,3 +1,6 @@
+import { state } from './store.js';
+import { start as startSync } from './sync.js';
+import { applyTheme } from './themes.js';
 import { home } from './screens/home.js';
 import { strategyHome, strategyLevel, practice, chartScreen, fillScreen } from './screens/strategy.js';
 import { countingHome, countingLevel, speedScreen, countdownScreen } from './screens/counting.js';
@@ -28,6 +31,7 @@ let cleanup;
 function route() {
   const [name = '', id] = location.hash.replace(/^#\/?/, '').split('/');
   cleanup?.();
+  applyTheme(state.theme); // aussi après un import ou une remise à zéro
   // Un conteneur neuf par écran : les minuteries d'un ancien écran ne peuvent plus l'altérer.
   const root = document.createElement('div');
   app.replaceChildren(root);
@@ -38,6 +42,12 @@ function route() {
 
 window.addEventListener('hashchange', route);
 route();
+// Quand la progression d'un autre appareil arrive, on rafraîchit les écrans de consultation.
+window.addEventListener('bjt-synced', () => {
+  applyTheme(state.theme);
+  if (/^#?\/?(stats|strategy|counting)?$/.test(location.hash)) route();
+});
+startSync();
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').catch(() => { /* hors ligne indisponible, le jeu marche quand même */ });

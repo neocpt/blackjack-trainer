@@ -1,6 +1,7 @@
 // Progression sauvegardée dans le navigateur. Toute nouvelle clé doit avoir une valeur par défaut ici.
 import { DEFAULT_RULES } from './engine.js';
 import { trackOf } from './levels.js';
+import { merge as mergeProgress } from './sync-merge.js';
 
 const KEY = 'bjt-save-v1';
 const fresh = () => ({
@@ -10,12 +11,14 @@ const fresh = () => ({
   cells: {},          // case du tableau -> { n, w } (w = poids d'erreur)
   rules: { ...DEFAULT_RULES },
   unlockAll: false,
+  theme: 'nuit',
   streak: { last: '', days: 0 },
   table: { bankroll: 1000, hands: 0, decisions: 0, good: 0, countAsked: 0, countGood: 0, showCount: false, coach: true, counter: false },
   answers: 0,
   correct: 0,
   rewards: {},        // récompense -> jour du dernier gain
   lastLevel: '',
+  updatedAt: 0,
 });
 
 function merge(base, saved) {
@@ -33,9 +36,34 @@ function load() {
 
 export const state = load();
 
-export function save() {
+const saveListeners = new Set();
+export const onSave = (fn) => saveListeners.add(fn);
+
+function persist() {
   try { localStorage.setItem(KEY, JSON.stringify(state)); }
   catch { /* stockage indisponible (navigation privée) : on joue sans sauvegarde */ }
+}
+
+export function save() {
+  state.updatedAt = Date.now();
+  persist();
+  for (const fn of saveListeners) fn();
+}
+
+/** Remplace le contenu sans changer les objets : les écrans ouverts gardent leurs références. */
+function assignInto(target, source) {
+  for (const [k, v] of Object.entries(source)) {
+    if (v && typeof v === 'object' && !Array.isArray(v) && target[k] && typeof target[k] === 'object') assignInto(target[k], v);
+    else target[k] = v;
+  }
+}
+
+/** Fusionne une progression venue d'un autre appareil. */
+export function applyRemote(data) {
+  const before = JSON.stringify(state);
+  assignInto(state, mergeProgress(state, merge(fresh(), data)));
+  persist();
+  if (JSON.stringify(state) !== before) window.dispatchEvent(new CustomEvent('bjt-synced'));
 }
 
 const dayString = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;

@@ -27,7 +27,8 @@ Vérifier chaque retour avant de le corriger.
 | Déroulement d'une donne, paiements | `js/table-engine.js` |
 | Écrans | `js/screens/*.js` ; routes dans `js/app.js` |
 | Sauvegarde du joueur, XP, rangs | `js/store.js` (toute nouvelle clé a une valeur par défaut dans `fresh()`) |
-| Style | `css/style.css` |
+| Style et thèmes | `css/style.css` (variables par thème), `js/themes.js` ; pas de couleur de fond ou de texte écrite en dur |
+| Synchronisation | `js/sync.js`, `js/sync-merge.js`, `js/config.js`, `server/` (voir `server/LISEZMOI.md`) ; toute nouvelle donnée de progression doit avoir sa règle de fusion |
 
 Nouveau fichier JS : l'ajouter à la liste `FILES` de `sw.js` (un test le vérifie).
 Ne pas casser les sauvegardes existantes : garder la clé `bjt-save-v1` et les identifiants.

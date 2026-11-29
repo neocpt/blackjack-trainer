@@ -1,0 +1,7 @@
+{
+  "name": "blackjack-trainer-sync",
+  "main": "worker.js",
+  "compatibility_date": "2026-09-01",
+  "durable_objects": { "bindings": [{ "name": "PLAYERS", "class_name": "Players" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Players"] }]
+}
