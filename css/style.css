@@ -76,6 +76,16 @@ kbd { font: 600 .7rem ui-monospace, monospace; padding: 1px 6px; border: 1px sol
 .rules, .foot { color: var(--muted); font-size: .85rem; margin: 10px 2px; }
 .foot, .center { text-align: center; }
 .goal { color: var(--accent); font-weight: 600; }
+.edge-chart { margin: 12px 0; display: grid; gap: 8px; }
+.edge-chart figcaption { font-weight: 600; }
+.edge-bars { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 3px; }
+.edge-col { display: grid; gap: 4px; min-width: 0; }
+.edge-plot { position: relative; height: 140px;
+  background: linear-gradient(var(--muted), var(--muted)) 0 50% / 100% 1px no-repeat; }
+.edge-bar { position: absolute; left: 12%; right: 12%; }
+.edge-bar.up { bottom: 50%; border-radius: 3px 3px 0 0; background: var(--good); }
+.edge-bar.down { top: 50%; border-radius: 0 0 3px 3px; background: var(--bad); }
+.edge-col span { font-size: .7rem; color: var(--muted); text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .bar { height: 6px; background: var(--soft); border-radius: 99px; overflow: hidden; margin: 8px 0; }
 .bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
 .bar.clock i { background: var(--bad); width: 100%; }

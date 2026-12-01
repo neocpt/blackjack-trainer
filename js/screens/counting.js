@@ -1,4 +1,4 @@
-import { makeShoe, hiLo, countOf, trueCount, betUnits, DEVIATIONS, INSURANCE_INDEX, RANKS, SUITS, deviationValid, deviationsApply } from '../engine.js';
+import { makeShoe, hiLo, countOf, trueCount, betUnits, EDGE_BY_TC, DEVIATIONS, INSURANCE_INDEX, RANKS, SUITS, deviationValid, deviationsApply } from '../engine.js';
 import { COUNT_LEVELS, levelById } from '../levels.js';
 import { state, isUnlocked, addAnswer, finishLevel, visit } from '../store.js';
 import { h, header, cardEl, cardsEl, stepper, signed, fr, rankText, keys, ACTIONS } from '../ui.js';
@@ -203,6 +203,21 @@ export function countingHome(root) {
     h('p.rules', 'Compter les cartes de tête est autorisé en soi, mais un casino peut refuser de te laisser jouer. Tout appareil d’aide est interdit.'));
 }
 
+/** Barres : ce que rapporte une mise selon le compte vrai (vert : avantage au joueur, rouge : à la banque). */
+export function edgeChart() {
+  const max = Math.max(...EDGE_BY_TC.map((d) => Math.abs(d.ev)));
+  const pct = (v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${fr(Math.abs(v * 100).toFixed(1))} %`;
+  const label = (tc) => (tc <= -4 ? '≤−4' : tc >= 6 ? '≥+6' : signed(tc));
+  return h('figure.edge-chart',
+    h('figcaption', 'Ce que rapporte une mise selon le compte vrai'),
+    h('div.edge-bars', { role: 'img', 'aria-label': EDGE_BY_TC.map((d) => `compte ${label(d.tc)} : ${pct(d.ev)}`).join(', ') },
+      EDGE_BY_TC.map((d) => h('div.edge-col', { title: `Compte ${label(d.tc)} : ${pct(d.ev)} par mise, ${fr((d.win * 100).toFixed(1))} % de mains gagnées` },
+        h('div.edge-plot', h(`div.edge-bar.${d.ev >= 0 ? 'up' : 'down'}`, { style: `height:${Math.max(4, (Math.abs(d.ev) / max) * 50)}%` })),
+        h('span', label(d.tc))))),
+    h('p.hint', `Mains gagnées : ${fr((EDGE_BY_TC[0].win * 100).toFixed(1))} % à −4, ${fr((EDGE_BY_TC.at(-1).win * 100).toFixed(1))} % à +6. `
+      + 'Le compte change peu tes chances de gagner une main, mais beaucoup ce que rapporte ta mise.'));
+}
+
 export function countingLevel(root, id) {
   const level = levelById(id);
   if (!level || !isUnlocked(id)) { location.hash = '#/counting'; return undefined; }
@@ -221,6 +236,7 @@ export function countingLevel(root, id) {
   };
   const goal = level.type === 'stream' ? 'Objectif : 2 comptes exacts sur 3.' : `Objectif : ${Math.ceil(level.questions * 0.9 - 1e-9)} bonnes réponses sur ${level.questions}.`;
   body.append(h('div.panel.lesson', h('h2', level.desc), h('ul', level.tip.map((t) => h('li', { html: t }))),
+    level.type === 'bet' ? edgeChart() : null,
     h('p.goal', goal), h('button.btn.primary.wide.go', { onclick: start }, 'Commencer'),
     level.type === 'deviation' ? h('details', h('summary', 'Voir tous les indices'),
       h('ul', h('li', `Assurance : oui dès +${INSURANCE_INDEX}`), deviationList().map((d) => h('li', `${d.name} : ${ACTIONS[d.at].label.toLowerCase()} dès ${signed(d.index)}, sinon ${ACTIONS[d.below].label.toLowerCase()}`)))) : null));

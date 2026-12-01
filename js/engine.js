@@ -139,6 +139,18 @@ export const countOf = (cards) => cards.reduce((n, c) => n + hiLo(c.r), 0);
 /** Convention du jeu : le compte vrai est arrondi vers le bas. */
 export const trueCount = (running, decksLeft) => Math.floor(running / decksLeft + 1e-9);
 
+/**
+ * Ce que rapporte une mise selon le compte vrai au moment de la donne (tableau + déviations, règles par défaut),
+ * et part des mains gagnées. Mesuré sur 4 millions de donnes : `node tools/simulate.mjs compte`.
+ * tc -4 regroupe « −4 et moins », tc 6 « +6 et plus ».
+ */
+export const EDGE_BY_TC = [
+  { tc: -4, ev: -0.028, win: 0.426 }, { tc: -3, ev: -0.021, win: 0.428 }, { tc: -2, ev: -0.009, win: 0.432 },
+  { tc: -1, ev: -0.007, win: 0.433 }, { tc: 0, ev: -0.001, win: 0.435 }, { tc: 1, ev: 0.002, win: 0.436 },
+  { tc: 2, ev: 0.006, win: 0.437 }, { tc: 3, ev: 0.014, win: 0.439 }, { tc: 4, ev: 0.013, win: 0.437 },
+  { tc: 5, ev: 0.029, win: 0.442 }, { tc: 6, ev: 0.039, win: 0.442 },
+];
+
 /** Exemple d'échelle de mise (en unités). */
 export const betUnits = (tc) => (tc <= 1 ? 1 : tc === 2 ? 2 : tc === 3 ? 4 : tc === 4 ? 6 : 8);
 

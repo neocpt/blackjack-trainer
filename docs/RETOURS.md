@@ -79,6 +79,15 @@ de réponse, la gestion des déconnexions et des limites anti-abus.
   **Validé par le propriétaire** (« Oui, c’est mieux ») : garder ce style réaliste et sobre pour la suite.
 - Pour les prochains changements d’apparence : montrer une capture avant de multiplier les détails.
 
+## Simulation de bots, version 2.1.0 (01/12/2026)
+- Demande : bots (tableau seul / tableau + comptage) sur 10 000 donnes avec 1 000 jetons, graphique des probabilités.
+  Remarque « pas cohérent » : les chiffres étaient justes (vérifiés contre la théorie à un point près) mais mal présentés.
+- « Je pensais que compter améliorait nos probas » : le compte change peu les mains gagnées, beaucoup ce que rapporte la mise.
+  Décision (2.2.0) : graphique « ce que rapporte une mise selon le compte » dans le niveau 9.
+- Meilleure façon de miser trouvée (1 000 jetons, jetons de 5) : ne pas miser sous +1, puis
+  cagnotte ÷ 250 × (compte vrai − 1) : 66 % en gain, 0,2 % de ruine. Le jeu oblige à miser à chaque donne :
+  pouvoir passer une donne à la table serait l’étape suivante (pas encore fait, à valider).
+
 ## Idées gardées pour plus tard
 | Idée | Demandée par |
 | --- | --- |

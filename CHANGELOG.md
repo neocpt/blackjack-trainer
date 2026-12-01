@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 2.2.0 (01/12/2026) : pourquoi le compte fait gagner
+- Comptage, niveau 9 « Bien miser » : graphique de ce que rapporte une mise selon le compte vrai
+  (−2,8 % à −4, +3,9 % à +6), mesuré sur 4 millions de donnes du moteur du jeu.
+- La leçon explique que le compte change peu les mains gagnées (42,6 % → 44,2 %) mais beaucoup le gain,
+  grâce aux blackjacks et aux doubles, et qu’il faut donc miser plus quand il est bon.
+- Nouvel outil `tools/simulate.mjs` : bots qui comparent des façons de miser sur 10 000 donnes.
+
 ## 2.1.0 (29/11/2026) : les deux tables redessinées
 - Poker : bourrelet en cuir, liseré doré et tapis en relief (plus de bandes rouges et blanches), cartes à grand rang,
   joueurs en pastilles, actions en couleur, mises et bouton du donneur à des emplacements fixes.

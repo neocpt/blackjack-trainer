@@ -157,3 +157,10 @@ test('mélange annoncé, historique des cartes cohérent avec le compte', () => 
   }
   assert.ok(shuffles > 3);
 });
+
+test('avantage selon le compte : négatif sous 0, positif dès +1, croissant de −4 à +6', () => {
+  const ev = Object.fromEntries(E.EDGE_BY_TC.map((d) => [d.tc, d.ev]));
+  assert.ok(ev[-1] < 0 && ev[1] > 0);
+  assert.ok(ev[-4] < ev[0] && ev[0] < ev[3] && ev[3] < ev[6]);
+  assert.deepEqual(E.EDGE_BY_TC.map((d) => d.tc), [-4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6]);
+});
